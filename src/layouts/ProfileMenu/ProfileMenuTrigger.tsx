@@ -6,6 +6,7 @@ import { getAvatarInitial, getAvatarUrl } from "@/shared/utils/profileHelpers";
 import Avatar from "@mui/material/Avatar";
 import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
+import { avatarSize } from "@/shared/theme/uiTokens";
 
 interface ProfileMenuTriggerProps {
   user: User | null;
@@ -31,7 +32,7 @@ export const ProfileMenuTrigger = ({ user, profile, onClick, open }: ProfileMenu
       >
         <Avatar
           src={isLoggedIn ? avatarUrl || undefined : undefined}
-          sx={{ width: (theme) => theme.spacing(4), height: (theme) => theme.spacing(4) }}
+          sx={{ width: avatarSize.trigger, height: avatarSize.trigger }}
         >
           {isLoggedIn && avatarInitial ? avatarInitial : <PersonIcon />}
         </Avatar>

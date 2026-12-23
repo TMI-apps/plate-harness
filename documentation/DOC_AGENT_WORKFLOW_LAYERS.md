@@ -183,17 +183,23 @@ Copy `write-adoption-guide/` to other projects and adjust the skill **Configurat
 | dry-run | `pnpm test:staged` | log only |
 | live (no commit) | `pnpm test:staged:live` | same as hook |
 
+**Edit-time feedback (Claude Code hooks, `.claude/settings.json`):** before pre-commit, two hooks report errors while the agent works. PostToolUse on `Edit|Write|MultiEdit` runs `eslint --fix` on the edited `.ts`/`.tsx` file (Prettier via `prettier/prettier`) and returns the remaining errors and warnings, both of which fail `pnpm lint` ([`scripts/lint-edited-file.cjs`](../scripts/lint-edited-file.cjs), ~2–4 s per edit). Stop runs the `type-check` script when uncommitted TypeScript changed and keeps the turn going while it fails, once per failing tree ([`scripts/type-check-on-stop.cjs`](../scripts/type-check-on-stop.cjs), ~1 s with TypeScript 7, skipped when the tree is unchanged since the last pass). Tests stay with pre-commit and CI. Files changed through Bash, merges or other tools are not seen by these hooks — `pnpm lint` before push and CI still cover them. Cursor has no equivalent wired up.
+
 **Merge safety:** Related or full pre-commit green is **not** merge-safe. Only the CI `test` job where work lands is authoritative (`.cursor/rules/git-workflow/RULE.mdc` § Mode behavior table → **how work lands**: Model C the PR to `main`, also gated by `pr-title`; Model A the PR to `develop`; Model B the `develop` push run).
 
 **Worktree sessions (Model C):** the Claude Code SessionStart hook (`scripts/ensure-deps-installed.cjs`) installs dependencies in a new worktree so these hooks run there too. Archive a finished session in the desktop app (or turn on auto-archive after PR merge) to remove its worktree.
 
-**Agent commands:** `pnpm test:staged` (preview after `git add`); `PRECOMMIT_TEST_FULL=1 pnpm test:staged` (force full preview); `pnpm test:classify && pnpm test:run` (CI parity).
+**Agent commands:** `pnpm test:staged` (preview after `git add`); `PRECOMMIT_TEST_FULL=1 pnpm test:staged` (force full preview); `pnpm test:classify && pnpm test:run` (full local run, more than CI runs on a PR).
 
 **Rollback:** Revert hook commit and restore pre-push `test:run` if related spawn fails in the wild.
 
 PR / push CI runs full `pnpm test:classify`, `pnpm test:run`, and cold `pnpm type-check` in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
 
 See `.cursor/rules/git-workflow/RULE.mdc` § Mode-aware branch gate (`src/config/git-workflow.json`) and `.cursor/rules/agent-behavior/RULE.mdc` for protected files.
+
+### CI test scope
+
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) (decision: `documentation/jobs/temp_job_bronze-sync-2026-12/DECISIONS.md` S6): PR and `develop` push runs always run `pnpm test:classify`, cold `pnpm type-check`, lint (zero warnings) and build, but Vitest runs through the same classifier as pre-commit, on the files the branch changed (`node scripts/test-staged.cjs --base <ref>`). The pre-commit test modes above apply, except that changed files with no related tests pass instead of falling back to the full suite. The full suite (`pnpm test:run`, plus every other step of the `test` job) runs nightly (03:17 UTC) on the default branch, on a manual **Run workflow**, and whenever the classifier says full. A failed nightly run opens an issue. Release PRs run only the version check. Editing a PR description does not re-run `test`. To wait for a commit's CI from a script: `pnpm ci:wait` ([`scripts/ci-wait.cjs`](../scripts/ci-wait.cjs)).
 
 ## Agent-only mode (human files features/bugs)
 

@@ -1,14 +1,9 @@
-import type { ActiveTaskStatus, AppTask } from "@/features/tasks/types/appTask.types";
+import type { ActiveTaskStatus, AppTask, TaskLists } from "@/features/tasks/types/appTask.types";
 import { parseActiveTasks, parseArchiveTasks } from "@/features/tasks/services/appTasksDomain";
 
 const ACTIVE_URL = "/__dev/tasks";
 const ARCHIVE_URL = "/__dev/tasks/archive";
 const RESTORE_URL = "/__dev/tasks/restore";
-
-interface TaskListsSnapshot {
-  active: AppTask[];
-  archive: AppTask[];
-}
 
 async function parseJson<T>(response: Response): Promise<T> {
   const data = (await response.json()) as T & { error?: string };
@@ -43,7 +38,7 @@ export const replaceActiveTasks = async (tasks: AppTask[]): Promise<AppTask[]> =
   return parseActiveTasks(data.tasks);
 };
 
-export const archiveActiveTaskAtIndex = async (index: number): Promise<TaskListsSnapshot> => {
+export const archiveActiveTaskAtIndex = async (index: number): Promise<TaskLists> => {
   const data = await parseJson<{ active: unknown; archive: unknown }>(
     await fetch(ARCHIVE_URL, {
       method: "POST",
@@ -60,7 +55,7 @@ export const archiveActiveTaskAtIndex = async (index: number): Promise<TaskLists
 export const restoreArchiveTask = async (
   displayIndex: number,
   status: ActiveTaskStatus
-): Promise<TaskListsSnapshot> => {
+): Promise<TaskLists> => {
   const data = await parseJson<{ active: unknown; archive: unknown }>(
     await fetch(RESTORE_URL, {
       method: "POST",

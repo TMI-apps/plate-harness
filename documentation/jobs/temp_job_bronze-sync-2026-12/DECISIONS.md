@@ -37,3 +37,4 @@ Owner direction: "I trust your recommendation; I want the repo up to date." Port
 ## Log
 
 - 2026-12-23 — Interview: owner chose "update plate" for S1–S8; S9–S13 decided by recommendation at the owner's request.
+- 2026-12-23 — Batch 1 (S4 + S6) implemented: hooks, CI, TypeScript 7 type-check, zero lint warnings. Owner approved the protected edits (`.claude/settings.json`, `ci.yml`, tsconfigs, `eslint.config.js`, `.husky/pre-commit`, `harness_scan.cjs`). Bronze's task logic split (`useAppTasksBacklog` → five hooks), `authErrorMessages` and `usePasswordRecovery` came along to clear warnings; it carries the optional task `outcome` id from S1. Not done here: the `--max-warnings 0` note in `.cursor/rules/code-style/RULE.mdc` (lands with S5).

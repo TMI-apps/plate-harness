@@ -2,13 +2,15 @@
 # SSOT: scripts/change-classify.cjs, scripts/test-staged.cjs
 # Policy: documentation/DOC_AGENT_WORKFLOW_LAYERS.md § Local git
 
-# Linting (includes complexity checks via ESLint)
-# Complexity SSOT: eslint.config.js
-pnpm lint-staged || exit 1
-
+# Quick checks that fail most often run first (less-waiting D1): a missing feature README
+# used to surface only after lint.
 # Enforce feature-local README updates when feature code changes
 echo "Running feature documentation validation for staged files..."
 pnpm validate:feature-docs:staged || exit 1
+
+# Linting (includes complexity checks via ESLint)
+# Complexity SSOT: eslint.config.js
+pnpm lint-staged || exit 1
 
 # Light path: docs, migrations, or tooling-only — skip tests, type-check, structure, feature-size, arch
 # SSOT: scripts/change-classify.cjs

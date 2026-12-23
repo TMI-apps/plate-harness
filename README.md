@@ -302,7 +302,7 @@ If you skipped Supabase setup initially, you can configure it anytime:
 - `pnpm lint:fix` - Auto-fix ESLint errors
 - `pnpm format` - Format all code with Prettier
 - `pnpm format:check` - Check if code is formatted correctly
-- `pnpm type-check` - Run TypeScript type checking
+- `pnpm type-check` - Run TypeScript type checking (TypeScript 7; ESLint and other tools keep TypeScript 6)
 - `pnpm test` - Run tests
 - `pnpm test:ui` - Run tests with UI
 - `pnpm test:coverage` - Run tests with coverage
@@ -397,7 +397,7 @@ Run tests:
 ```bash
 pnpm test
 pnpm test:classify   # classifier + executor unit tests
-pnpm test:run        # full Vitest suite (CI merge gate)
+pnpm test:run        # full Vitest suite (CI runs related tests per PR, the full suite nightly)
 pnpm test:staged     # dry-run — preview pre-commit test mode + paths
 pnpm test:staged:live # run the same tests as pre-commit without committing
 ```

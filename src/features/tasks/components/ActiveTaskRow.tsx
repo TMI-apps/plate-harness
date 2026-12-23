@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import type { SelectChangeEvent } from "@mui/material/Select";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { AppTask } from "@/features/tasks/types/appTask.types";
+import { useTaskRowEditing, type TaskRowEditing } from "@/features/tasks/hooks/useTaskRowEditing";
 import {
   TASK_STATUS_COLOR,
   TASK_STATUS_LABEL,
@@ -20,17 +21,161 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import Delete from "@mui/icons-material/Delete";
 import DragIndicator from "@mui/icons-material/DragIndicator";
+import { taskTitleText } from "@/shared/theme/uiTokens";
 
-type FocusedField = "title" | "description" | null;
+type TaskTextPatch = Partial<Pick<AppTask, "title" | "description">>;
 
 interface ActiveTaskRowProps {
   task: AppTask;
   index: number;
-  onTextChange: (patch: Partial<Pick<AppTask, "title" | "description">>) => void;
-  onFlush: (patch: Partial<Pick<AppTask, "title" | "description">>) => void;
+  onTextChange: (patch: TaskTextPatch) => void;
+  onFlush: (patch: TaskTextPatch) => void;
   onStatusChange: (status: AppTask["status"]) => void;
   onDelete: () => void;
 }
+
+/** Grid: drag handle | status | title (wraps below on xs) | delete. */
+const rowSx = (isDragging: boolean) => ({
+  display: "grid",
+  gridTemplateColumns: {
+    xs: `28px ${TASK_STATUS_SELECT_MIN_WIDTH} auto`,
+    sm: `32px ${TASK_STATUS_SELECT_MIN_WIDTH} minmax(0, 1fr) 40px`,
+  },
+  gridTemplateRows: { xs: "auto auto", sm: "auto" },
+  alignItems: "start",
+  gap: { xs: 1, sm: 1.5 },
+  p: { xs: 1.25, sm: 1.5 },
+  borderRadius: 2,
+  opacity: isDragging ? 0.75 : 1,
+  boxShadow: isDragging ? 4 : 0,
+  transition: "box-shadow 0.15s ease, opacity 0.15s ease",
+  "&:hover": {
+    boxShadow: isDragging ? 4 : 1,
+    "& .task-delete": { opacity: 1 },
+  },
+});
+
+interface TaskStatusSelectProps {
+  status: AppTask["status"];
+  onStatusChange: (status: AppTask["status"]) => void;
+}
+
+const TaskStatusSelect = ({ status, onStatusChange }: TaskStatusSelectProps) => (
+  <Select
+    size="small"
+    value={status}
+    onChange={(event: SelectChangeEvent) => onStatusChange(event.target.value as AppTask["status"])}
+    variant="outlined"
+    sx={{
+      width: TASK_STATUS_SELECT_MIN_WIDTH,
+      minWidth: TASK_STATUS_SELECT_MIN_WIDTH,
+      maxWidth: TASK_STATUS_SELECT_MIN_WIDTH,
+      flexShrink: 0,
+      gridColumn: { xs: 2, sm: 2 },
+      gridRow: { xs: 1, sm: 1 },
+      color: TASK_STATUS_COLOR[status],
+      "& .MuiOutlinedInput-root": { width: TASK_STATUS_SELECT_MIN_WIDTH },
+      "& .MuiSelect-select": {
+        py: 0.75,
+        overflow: "visible",
+        textOverflow: "clip",
+      },
+      "& .MuiSelect-icon": { display: "none" },
+    }}
+  >
+    {TASK_STATUS_OPTIONS.map((option) => (
+      <MenuItem key={option} value={option} sx={{ color: TASK_STATUS_COLOR[option] }}>
+        {TASK_STATUS_LABEL[option]}
+      </MenuItem>
+    ))}
+  </Select>
+);
+
+interface TaskRowTextProps {
+  title: string;
+  editing: TaskRowEditing;
+  onTextChange: (patch: TaskTextPatch) => void;
+}
+
+/** Title (click: expand, double-click: edit) and the expandable description. */
+const TaskRowText = ({ title, editing, onTextChange }: TaskRowTextProps) => (
+  <Box sx={{ minWidth: 0, gridColumn: { xs: "1 / -1", sm: 3 }, gridRow: { xs: 2, sm: 1 } }}>
+    {editing.editingTitle ? (
+      <TextField
+        size="small"
+        fullWidth
+        autoFocus
+        value={editing.titleDraft}
+        onChange={(e) => {
+          editing.setTitleDraft(e.target.value);
+          onTextChange({ title: e.target.value });
+        }}
+        onFocus={() => editing.focusField("title")}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            editing.commitRow();
+          }
+        }}
+      />
+    ) : (
+      <Typography
+        variant="body1"
+        onClick={editing.toggleExpanded}
+        onDoubleClick={editing.startEditingTitle}
+        sx={{ cursor: "pointer", ...taskTitleText, wordBreak: "break-word" }}
+      >
+        {title}
+      </Typography>
+    )}
+
+    <Collapse in={editing.expanded && !editing.editingTitle}>
+      <TextField
+        size="small"
+        fullWidth
+        multiline
+        minRows={2}
+        sx={{ mt: 1 }}
+        placeholder="Description"
+        value={editing.descriptionDraft}
+        onChange={(e) => {
+          editing.setDescriptionDraft(e.target.value);
+          onTextChange({ description: e.target.value });
+        }}
+        onFocus={() => editing.focusField("description")}
+      />
+    </Collapse>
+  </Box>
+);
+
+interface DeleteTaskButtonProps {
+  title: string;
+  onDelete: () => void;
+}
+
+const DeleteTaskButton = ({ title, onDelete }: DeleteTaskButtonProps) => (
+  <IconButton
+    className="task-delete"
+    size="small"
+    aria-label="Delete task"
+    color="error"
+    onMouseDown={(event) => event.preventDefault()}
+    onClick={() => {
+      if (window.confirm(`Delete "${title}" from the active backlog?`)) {
+        onDelete();
+      }
+    }}
+    sx={{
+      gridColumn: { xs: 3, sm: 4 },
+      gridRow: 1,
+      justifySelf: "center",
+      opacity: { xs: 1, sm: 0 },
+      transition: "opacity 0.15s ease",
+    }}
+  >
+    <Delete fontSize="small" />
+  </IconButton>
+);
 
 export const ActiveTaskRow = ({
   task,
@@ -41,50 +186,17 @@ export const ActiveTaskRow = ({
   onDelete,
 }: ActiveTaskRowProps) => {
   const rowRef = useRef<HTMLDivElement>(null);
-  const [expanded, setExpanded] = useState(false);
-  const [editingTitle, setEditingTitle] = useState(false);
-  const [focusedField, setFocusedField] = useState<FocusedField>(null);
-  const [titleDraft, setTitleDraft] = useState(task.title);
-  const [descriptionDraft, setDescriptionDraft] = useState(task.description);
-
-  useEffect(() => {
-    if (focusedField !== "title") {
-      setTitleDraft(task.title);
-    }
-  }, [task.title, focusedField]);
-
-  useEffect(() => {
-    if (focusedField !== "description") {
-      setDescriptionDraft(task.description);
-    }
-  }, [task.description, focusedField]);
-
+  const editing = useTaskRowEditing(task, onFlush);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: `active-${index}`,
   });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-  };
-
-  const commitRow = () => {
-    setExpanded(false);
-    setEditingTitle(false);
-    setFocusedField(null);
-    void onFlush({ title: titleDraft, description: descriptionDraft });
-  };
 
   const handleRowBlur = (event: React.FocusEvent) => {
     const next = event.relatedTarget as Node | null;
     if (next && rowRef.current?.contains(next)) {
       return;
     }
-    commitRow();
-  };
-
-  const handleStatus = (event: SelectChangeEvent) => {
-    onStatusChange(event.target.value as AppTask["status"]);
+    editing.commitRow();
   };
 
   return (
@@ -94,27 +206,9 @@ export const ActiveTaskRow = ({
         rowRef.current = node;
       }}
       variant="outlined"
-      style={style}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
       onBlur={handleRowBlur}
-      sx={{
-        display: "grid",
-        gridTemplateColumns: {
-          xs: `28px ${TASK_STATUS_SELECT_MIN_WIDTH} auto`,
-          sm: `32px ${TASK_STATUS_SELECT_MIN_WIDTH} minmax(0, 1fr) 40px`,
-        },
-        gridTemplateRows: { xs: "auto auto", sm: "auto" },
-        alignItems: "start",
-        gap: { xs: 1, sm: 1.5 },
-        p: { xs: 1.25, sm: 1.5 },
-        borderRadius: 2,
-        opacity: isDragging ? 0.75 : 1,
-        boxShadow: isDragging ? 4 : 0,
-        transition: "box-shadow 0.15s ease, opacity 0.15s ease",
-        "&:hover": {
-          boxShadow: isDragging ? 4 : 1,
-          "& .task-delete": { opacity: 1 },
-        },
-      }}
+      sx={rowSx(isDragging)}
     >
       <IconButton
         size="small"
@@ -132,123 +226,9 @@ export const ActiveTaskRow = ({
         <DragIndicator fontSize="small" />
       </IconButton>
 
-      <Select
-        size="small"
-        value={task.status}
-        onChange={handleStatus}
-        variant="outlined"
-        sx={{
-          width: TASK_STATUS_SELECT_MIN_WIDTH,
-          minWidth: TASK_STATUS_SELECT_MIN_WIDTH,
-          maxWidth: TASK_STATUS_SELECT_MIN_WIDTH,
-          flexShrink: 0,
-          gridColumn: { xs: 2, sm: 2 },
-          gridRow: { xs: 1, sm: 1 },
-          color: TASK_STATUS_COLOR[task.status],
-          "& .MuiOutlinedInput-root": { width: TASK_STATUS_SELECT_MIN_WIDTH },
-          "& .MuiSelect-select": {
-            py: 0.75,
-            overflow: "visible",
-            textOverflow: "clip",
-          },
-          "& .MuiSelect-icon": { display: "none" },
-        }}
-      >
-        {TASK_STATUS_OPTIONS.map((status) => (
-          <MenuItem key={status} value={status} sx={{ color: TASK_STATUS_COLOR[status] }}>
-            {TASK_STATUS_LABEL[status]}
-          </MenuItem>
-        ))}
-      </Select>
-
-      <Box
-        sx={{
-          minWidth: 0,
-          gridColumn: { xs: "1 / -1", sm: 3 },
-          gridRow: { xs: 2, sm: 1 },
-        }}
-      >
-        {editingTitle ? (
-          <TextField
-            size="small"
-            fullWidth
-            autoFocus
-            value={titleDraft}
-            onChange={(e) => {
-              setTitleDraft(e.target.value);
-              onTextChange({ title: e.target.value });
-            }}
-            onFocus={() => setFocusedField("title")}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                commitRow();
-              }
-            }}
-          />
-        ) : (
-          <Typography
-            variant="body1"
-            onClick={() => setExpanded((v) => !v)}
-            onDoubleClick={() => {
-              setTitleDraft(task.title);
-              setEditingTitle(true);
-            }}
-            sx={{
-              cursor: "pointer",
-              fontWeight: 500,
-              lineHeight: 1.4,
-              wordBreak: "break-word",
-            }}
-          >
-            {task.title}
-          </Typography>
-        )}
-
-        <Collapse in={expanded && !editingTitle}>
-          <TextField
-            size="small"
-            fullWidth
-            multiline
-            minRows={2}
-            sx={{ mt: 1 }}
-            placeholder="Description"
-            value={descriptionDraft}
-            onChange={(e) => {
-              setDescriptionDraft(e.target.value);
-              onTextChange({ description: e.target.value });
-            }}
-            onFocus={() => {
-              setFocusedField("description");
-              setExpanded(true);
-            }}
-          />
-        </Collapse>
-      </Box>
-
-      <IconButton
-        className="task-delete"
-        size="small"
-        aria-label="Delete task"
-        color="error"
-        onMouseDown={(event) => {
-          event.preventDefault();
-        }}
-        onClick={() => {
-          if (window.confirm(`Delete "${task.title}" from the active backlog?`)) {
-            onDelete();
-          }
-        }}
-        sx={{
-          gridColumn: { xs: 3, sm: 4 },
-          gridRow: 1,
-          justifySelf: "center",
-          opacity: { xs: 1, sm: 0 },
-          transition: "opacity 0.15s ease",
-        }}
-      >
-        <Delete fontSize="small" />
-      </IconButton>
+      <TaskStatusSelect status={task.status} onStatusChange={onStatusChange} />
+      <TaskRowText title={task.title} editing={editing} onTextChange={onTextChange} />
+      <DeleteTaskButton title={task.title} onDelete={onDelete} />
     </Paper>
   );
 };
