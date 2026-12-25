@@ -48,7 +48,7 @@ export const ProfileMenu = ({
     />
   );
 
-  const menuProps = getAnchorMenuProps(anchorEl, open, handleClose);
+  const menuProps = getAnchorMenuProps({ anchorEl, open, onClose: handleClose });
 
   if (!externalAnchorEl) {
     return (

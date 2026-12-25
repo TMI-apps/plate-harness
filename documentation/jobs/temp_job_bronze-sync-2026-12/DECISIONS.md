@@ -1,0 +1,41 @@
+# Decisions — bronze-sync-2026-12
+
+Job: `temp_job_bronze-sync-2026-12`
+Updated: 2026-12-23
+
+Source: `value-machine/bronze-plate-harness` `main` (`ef9cc4e`, PR #108). Merge base with plate: `8083ee4` (v0.40.0). Bronze is 120 commits ahead; plate's 7 own commits since then (release-please config, preview-URL wording, model-c cutover) are already in bronze, so this sync runs one way: bronze → plate.
+
+Previous sync: `documentation/jobs/temp_job_plate-bronze-diff/` (D1–D25). Its standing differences still hold and are not reopened: plate keeps **MUI** (bronze: shadcn/Tailwind), bronze's **theming subsystem** stays bronze-only, plate keeps **Airtable** as an optional module.
+
+Owner direction: "I trust your recommendation; I want the repo up to date." Port the **method**, not the text, wherever bronze wording is shadcn/Tailwind-specific.
+
+## Closed
+
+| id | topic | choice | bronze source | notes |
+|----|-------|--------|---------------|-------|
+| S1 | Skill system | **Port**: replace plate's legacy skills with the product-owner loop (router, loop-backlog/refine/plan/build/check/ship/verdict, meta-*, spec-*) and its later tuning | #21, #56–#92 | Largest change. Remove plate skills the loop replaces; keep MUI/Airtable wording where a skill mentions the stack |
+| S2 | Orchestration | **Port**: loop-orchestrate, owner board (answer buttons), standing test board, visual question cards | #46, #54, #61, #64, #67, #93–#97, #100, #107 | Depends on S1 |
+| S3 | Config home | **Port**: Claude Code-first layout; `agent-sync.config.json` mirrors `.agents/skills` → `.claude/skills` and `.claude/rules` → `.cursor/rules`; Cursor keeps working | #17, #19 | Rewrites `CLAUDE.md` "skills intentionally not moved" note. `cursor-migration` plugin stays published from bronze; plate does not ship its own copy |
+| S4 | Feedback hooks | **Port all three**: lint after Edit/Write, type-check at turn end, deny nested secrets reads | #45, #47, #49 | Plate already has SessionStart deps + deny-git-write-on-main |
+| S5 | Always-on context | **Port**: size ratchet test, git rule loads only the active mode, src-only guidance path-scoped, lean passes | #48, #50, #80, #85, #86, #88, #92 | Re-measure with `harness_scan` before/after |
+| S6 | CI and type-check | **Port all**: related tests per PR + nightly full suite, zero lint warnings, TypeScript 7 type-check, no re-run on PR-description edit, wait on first finished run containing the commit, pr-title on release PRs | #25, #31, #55, #66, #105, #108 | Fix existing lint warnings before turning the zero-warning gate on |
+| S7 | App features | **Port**: Supabase signals tables (error_logs, feedback, bugs), browser errors → error_logs, Google sign-in fix, no repeated guest-session prompt | #27, #28, #29, #101 | Adapt UI bits to MUI. Plate has no Supabase project yet: migration lands, applying it waits for onboarding |
+| S8 | Fork onboarding | **Port**: vision interview, setup via connected tools, rename/review template UI, app icons/theme color/share preview, offer to purge unused integrations (incl. Airtable), harness overview on home page + README | #26, #30, #32–#34, #38, #40, #42 | |
+| S9 | Research and ideation skills | **Port** (part of S1) | #99 | |
+| S10 | Harness evals | **Port** the loop-skill evals and fixtures (recommendation) | #23, #24 | They test S1's skills |
+| S11 | Main protection | **Port** "agent guards main; no GitHub settings needed" and the merged-branch fixes (recommendation) | #102–#104 | Supersedes the GitHub rulesets the 0.41.0 cutover asked the owner to set |
+| S12 | GitHub settings script | **Skip** `setup-github-repo.cjs` (recommendation) | #98 | Made unnecessary by S11 |
+| S13 | Job cleanup, dead code | **Skip**: plate already did its own (`1d9d437`, `697359e`) | #16, lean cleanup | |
+
+## Open
+
+| id | topic | options briefly | blocked phase |
+|----|-------|-----------------|---------------|
+| O1 | Protected files | S1, S3, S5, S11 edit `.cursor/**`, `AGENTS.md`, `CLAUDE.md`, `projectStructure.config.cjs`, `.claude/settings.json`. Owner consent per batch | implementation |
+| O2 | Order and PR slicing | Suggested: S4+S6 → S3 → S1+S9+S10 → S2 → S5+S11 → S7 → S8, one PR each (model-c) | implementation |
+
+## Log
+
+- 2026-12-23 — Interview: owner chose "update plate" for S1–S8; S9–S13 decided by recommendation at the owner's request.
+- 2026-12-23 — Batch 1 (S4 + S6) implemented: hooks, CI, TypeScript 7 type-check, zero lint warnings. Owner approved the protected edits (`.claude/settings.json`, `ci.yml`, tsconfigs, `eslint.config.js`, `.husky/pre-commit`, `harness_scan.cjs`). Bronze's task logic split (`useAppTasksBacklog` → five hooks), `authErrorMessages` and `usePasswordRecovery` came along to clear warnings; it carries the optional task `outcome` id from S1. Not done here: the `--max-warnings 0` note in `.claude/rules/code-style.md` (lands with S5).
+- 2026-12-24 — Batch 2 (S3) implemented with the cursor-migration plugin (`--keep-cursor=yes`): rule bodies moved to `.claude/rules/*.md` (SSOT, `paths:` for scoped rules), `.cursor/rules/*.mdc` and `.claude/skills/` are generated mirrors (`agent-sync.config.json`, `scripts/sync-agent-config.mjs`; pre-commit `--staged`, CI `--check`). Owner approved: `git-workflow` stays an always-loaded rule (always-on rules 37.7 KB → 52.3 KB until S5 trims them); `platform` became an on-demand skill. `.cursor/rules/INDEX.md` → `documentation/DOC_RULES_INDEX.md`; the `AGENTS.md` catalog is now the only rule-description copy.

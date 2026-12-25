@@ -12,10 +12,9 @@ Audited by **Lens 6 (catalog drift)** and **Lens 8 (loadability)**.
 
 | Concept | Owner |
 |---------|-------|
-| Rule bodies | `.cursor/rules/**/RULE.mdc` |
-| Short "what for" | YAML `description` on each `RULE.mdc` |
-| Portable catalog copy | `AGENTS.md` tables |
-| Deep topic map | `.cursor/rules/INDEX.md` |
+| Rule bodies | `.claude/rules/**/*.md` |
+| Short "what for" (SSOT) | `AGENTS.md` catalog tables |
+| Deep topic map | `documentation/DOC_RULES_INDEX.md` |
 
 ## Common findings
 

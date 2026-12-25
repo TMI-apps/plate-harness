@@ -13,5 +13,6 @@ export default [
   'pnpm-lock.yaml',
   'public/',
   'documentation/',
+  '.claude/skills/', // generated mirror of .agents/skills
   'vite-plugin-*.ts', // Vite plugin files
 ];

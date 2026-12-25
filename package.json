@@ -10,24 +10,24 @@
   "scripts": {
     "preinstall": "node scripts/check-node-version.cjs",
     "dev": "vite",
-    "build": "tsc --project tsconfig.app.json && vite build",
+    "build": "pnpm type-check && vite build",
     "preview": "vite preview",
     "deploy": "pnpm build && wrangler deploy",
     "preview:worker": "pnpm build && wrangler dev",
-    "lint": "eslint . --cache --cache-location .eslintcache",
+    "lint": "eslint . --max-warnings 0 --cache --cache-location .eslintcache",
     "lint:fix": "eslint . --fix --cache --cache-location .eslintcache",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\"",
-    "type-check": "tsc --noEmit --project tsconfig.app.json",
+    "type-check": "node node_modules/typescript7/bin/tsc --noEmit --project tsconfig.app.json",
     "test": "vitest",
     "test:run": "vitest run",
-    "test:classify": "node --test scripts/change-classify.test.cjs scripts/check-node-version.test.cjs scripts/test-staged.test.cjs scripts/harness_scan.test.cjs scripts/validate-git-workflow.test.cjs scripts/validate-version-sync.test.cjs scripts/ensure-deps-installed.test.cjs scripts/deny-git-write-on-main.test.cjs scripts/project-structure-validator.test.cjs scripts/modularity-report.test.cjs",
+    "test:classify": "node --test scripts/change-classify.test.cjs scripts/ci-wait.test.cjs scripts/check-node-version.test.cjs scripts/test-staged.test.cjs scripts/harness_scan.test.cjs scripts/validate-git-workflow.test.cjs scripts/validate-version-sync.test.cjs scripts/ensure-deps-installed.test.cjs scripts/deny-git-write-on-main.test.cjs scripts/lint-edited-file.test.cjs scripts/type-check-on-stop.test.cjs scripts/project-structure-validator.test.cjs scripts/modularity-report.test.cjs scripts/sync-agent-config.test.mjs",
     "test:staged": "node scripts/test-staged.cjs --dry-run",
     "test:staged:live": "node scripts/test-staged.cjs",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest --coverage",
     "clean": "gts clean",
-    "compile": "tsc",
+    "compile": "node node_modules/typescript/bin/tsc",
     "fix": "gts fix",
     "prepare": "husky",
     "arch:check": "depcruise --config .dependency-cruiser.cjs --ignore-known .dependency-cruiser-baseline.json src",
@@ -38,6 +38,7 @@
     "arch:validate": "pnpm lint && pnpm arch:check",
     "arch:baseline": "depcruise --config .dependency-cruiser.cjs --output-type baseline src > .dependency-cruiser-baseline.json",
     "validate:structure": "node scripts/project-structure-validator.js && node scripts/validate-git-workflow.cjs",
+    "ci:wait": "node scripts/ci-wait.cjs",
     "validate:structure:json": "node scripts/project-structure-validator.js --format=json",
     "validate:git-workflow": "node scripts/validate-git-workflow.cjs",
     "validate:version-sync": "node scripts/validate-version-sync.js",
@@ -95,13 +96,14 @@
     "minimatch": "^10.2.5",
     "prettier": "^3.8.3",
     "typescript": "^6.0.3",
+    "typescript7": "npm:typescript@7.1.2",
     "vite": "^8.0.14",
     "vitest": "^4.1.7",
     "wrangler": "4.102.0"
   },
   "lint-staged": {
     "*.{ts,tsx}": [
-      "eslint --fix"
+      "eslint --fix --no-warn-ignored --max-warnings 0"
     ],
     "projectStructure.config.cjs": [
       "pnpm validate:structure"

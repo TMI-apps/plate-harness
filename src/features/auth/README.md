@@ -15,7 +15,7 @@ User authentication and session management via Supabase.
 
 | Layer | Path | Purpose |
 |-------|------|---------|
-| Hooks | `hooks/` | `useAuth`, `useAuthSession`, `useAuthRedirect`, `useAuthCallbackHandler`, `useUserProfileQuery`, `useUpdateUserProfile` |
+| Hooks | `hooks/` | `useAuth`, `useAuthSession`, `useAuthRedirect`, `useAuthCallbackHandler`, `useUserProfileQuery`, `usePasswordRecovery` (reset-password link check) |
 | Services | `services/` | `authService`, `authCallbackService`, `authErrorMessages`, `authValidation`, `userProfileService`, `authHandlerUtils` |
 | Components | `components/` | `SignInPanel`, `EmailAuthForm` |
 | Types | `types/` | `User`, `UserProfile`, `AuthContextValue`, credentials types, `authMessages` (user-facing copy SSOT) |

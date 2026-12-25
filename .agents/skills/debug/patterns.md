@@ -44,7 +44,7 @@ Add new patterns at the bottom as they prove reusable across incidents.
 - Root cause: The shell is **Windows PowerShell** (Cursor terminal); bash-style `&&` is invalid there. Git Bash (Claude Code Bash tool) accepts `&&` — this pattern does not apply
 - Fix (PowerShell): Chain with `;` and check `$LASTEXITCODE` after each step, or run separate Shell tool calls
 - Example: `pnpm build; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; pnpm validate:structure`
-- SSOT: `.cursor/rules/platform/RULE.mdc` § Platform and Commands
+- SSOT: `.agents/skills/platform/SKILL.md` § Platform and Commands
 - Tokens: PowerShell, `&&`, parser, Windows
 
 ---
@@ -54,7 +54,7 @@ Add new patterns at the bottom as they prove reusable across incidents.
 - Symptom: Commands like `pnpm type-check`, `pnpm lint`, or `pnpm test` appear to hang indefinitely in PowerShell/Cursor, especially in hooks or scripts
 - Root cause: PowerShell doesn't always propagate exit codes correctly. Commands may fail but PowerShell returns 0, causing Cursor to wait indefinitely for a clear termination signal
 - Key question: "Is the command actually hanging, or is Cursor waiting for an exit code that never comes?"
-- Debug approach: Check `.cursor/rules/platform/RULE.mdc` for exit code handling patterns. Add explicit exit code handling: `command 2>&1; if ($LASTEXITCODE -ne 0) { exit 1 }` for PowerShell, or `command || exit 1` for bash scripts
+- Debug approach: Check `.agents/skills/platform/SKILL.md` for exit code handling patterns. Add explicit exit code handling: `command 2>&1; if ($LASTEXITCODE -ne 0) { exit 1 }` for PowerShell, or `command || exit 1` for bash scripts
 - Tokens: PowerShell, `$LASTEXITCODE`, hook, stale
 
 ---
@@ -192,7 +192,7 @@ Add new patterns at the bottom as they prove reusable across incidents.
 - Symptom: `promote-to-production.yml` fails at "Verify fast-forward preconditions" with `main is not an ancestor of develop`. Local `git diff origin/main origin/develop` may show only small deltas while history is forked.
 - Root cause: Same logical change landed on **`main`** and **`develop`** as **sibling commits** (common in Model B: squash PR merged to `main` while an equivalent commit was pushed to `develop`).
 - Key question: "Does `git log --oneline --graph origin/main origin/develop` show two branches after one parent?"
-- Debug approach: Reconcile on `develop` (`git merge origin/main`, push, green CI), then re-run promote — SSOT `.cursor/rules/git-workflow/RULE.mdc` § Promote to production § Ancestor failure. On PowerShell, verify `merge-base --is-ancestor` with `$LASTEXITCODE` alone.
+- Debug approach: Reconcile on `develop` (`git merge origin/main`, push, green CI), then re-run promote — SSOT `.claude/rules/git-workflow.md` § Promote to production § Ancestor failure. On PowerShell, verify `merge-base --is-ancestor` with `$LASTEXITCODE` alone.
 - Tokens: promote, ancestor, Model B, fast-forward, develop, main
 
 ---

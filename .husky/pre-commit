@@ -1,14 +1,24 @@
+# cursor-migration: rebuild generated agent-config mirrors from staged files (see agent-sync.config.json).
+# Fails open; CI and pre-push run `node scripts/sync-agent-config.mjs --check` strictly.
+if command -v node >/dev/null 2>&1; then
+  node scripts/sync-agent-config.mjs --staged || true
+else
+  echo "pre-commit: node not found; .claude/skills not synced (install Node, then run node scripts/sync-agent-config.mjs)"
+fi
+
 # Pre-commit hook — staged tests, type-check, and structural validators on full path.
 # SSOT: scripts/change-classify.cjs, scripts/test-staged.cjs
 # Policy: documentation/DOC_AGENT_WORKFLOW_LAYERS.md § Local git
 
-# Linting (includes complexity checks via ESLint)
-# Complexity SSOT: eslint.config.js
-pnpm lint-staged || exit 1
-
+# Quick checks that fail most often run first (less-waiting D1): a missing feature README
+# used to surface only after lint.
 # Enforce feature-local README updates when feature code changes
 echo "Running feature documentation validation for staged files..."
 pnpm validate:feature-docs:staged || exit 1
+
+# Linting (includes complexity checks via ESLint)
+# Complexity SSOT: eslint.config.js
+pnpm lint-staged || exit 1
 
 # Light path: docs, migrations, or tooling-only — skip tests, type-check, structure, feature-size, arch
 # SSOT: scripts/change-classify.cjs

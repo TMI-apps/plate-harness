@@ -2,7 +2,7 @@
 
 Single source of truth for **where tests live**, **which runner to use**, and **which patterns to copy** when building on this starter.
 
-Agent philosophy and commit-tier authority: [`.cursor/rules/testing/RULE.mdc`](../.cursor/rules/testing/RULE.mdc).  
+Agent philosophy and commit-tier authority: [`.claude/rules/testing.md`](../.claude/rules/testing.md).  
 Local git test modes (pre-commit / CI): [`DOC_AGENT_WORKFLOW_LAYERS.md`](./DOC_AGENT_WORKFLOW_LAYERS.md) § Local git.
 
 ---
@@ -12,7 +12,7 @@ Local git test modes (pre-commit / CI): [`DOC_AGENT_WORKFLOW_LAYERS.md`](./DOC_A
 | Command | What it does |
 |---------|----------------|
 | `pnpm test` | Vitest watch mode (app tests under `src/`) |
-| `pnpm test:run` | Full Vitest suite — **CI merge gate** |
+| `pnpm test:run` | Full Vitest suite — runs in CI nightly, on a manual run, or when the change classifier says full; PRs run the related tests (`documentation/DOC_AGENT_WORKFLOW_LAYERS.md` § CI test scope) |
 | `pnpm test:classify` | `scripts/*.test.cjs` (Node test runner) |
 | `pnpm test:staged` | Dry-run pre-commit test mode + paths |
 | `pnpm test:staged:live` | Run pre-commit tests without committing |
@@ -112,8 +112,8 @@ Options: `{ withRouter: false }`, `{ withQueryClient: false }`, `{ initialEntrie
 | Area | Approach |
 |------|----------|
 | Full E2E / browser flows | Manual or add Playwright later — not in this harness |
-| Supabase Edge Functions | Manual deploy + test — see `cloud-functions/RULE.mdc` |
-| MUI layout polish | DevTools / device — see `workflow/RULE.mdc` hub |
+| Supabase Edge Functions | Manual deploy + test — see `.claude/rules/cloud-functions.md` |
+| MUI layout polish | DevTools / device — see `.claude/rules/workflow.md` hub |
 
 ---
 

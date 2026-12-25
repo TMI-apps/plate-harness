@@ -89,7 +89,7 @@ On-demand companion to [`../SKILL.md`](../SKILL.md). Read when two or more skill
 - **`finish`:** Commit-ready locally (version, changelog, staging rules); emits **Ready for you to test** handoff (§ User test).
 - **`bundle-ship`:** Multi-thread same-checkout landing — one bundled `finish` commit, then `push` in one invocation.
 - **`push`:** Remote sync only **after** commits exist; never commit inside push.
-- **`babysit` / post-push CI:** per `.cursor/rules/git-workflow/RULE.mdc` § Mode behavior table → **CI watcher**. **Model A:** after a **`push`** that created or updated a PR to **`develop`**, babysit it — Cursor: `~/.cursor/skills-cursor/babysit/SKILL.md`; Claude Code: the desktop app's PR monitor — unless waived in **Decisions made**. **Model B:** report the commit URL and stop; no PR. **Model C:** the PR to `main` is watched by the desktop app's PR monitor / Auto-fix. Do **not** `gh run watch` or block the checkout on Actions. If the user later brings a failed check → `ci-investigator` or fix in scope and re-push.
+- **`babysit` / post-push CI:** per `.claude/rules/git-workflow.md` § Mode behavior table → **CI watcher**. **Model A:** after a **`push`** that created or updated a PR to **`develop`**, babysit it — Cursor: `~/.cursor/skills-cursor/babysit/SKILL.md`; Claude Code: the desktop app's PR monitor — unless waived in **Decisions made**. **Model B:** report the commit URL and stop; no PR. **Model C:** the PR to `main` is watched by the desktop app's PR monitor / Auto-fix. Do **not** `gh run watch` or block the checkout on Actions. If the user later brings a failed check → `ci-investigator` or fix in scope and re-push.
 
 ### `canvas` vs `validate` / reporting
 
@@ -101,7 +101,7 @@ On-demand companion to [`../SKILL.md`](../SKILL.md). Read when two or more skill
 - **`.agents/skills/api-integrate/SKILL.md`:** Use for an **unfamiliar/new** vendor or API — MCP-first check, then Phase 1 schema/contract → Phase 2 sample/wire-shape discipline (the same two-phase order the retired `airtable-inspect` skill used, now generalized). Worked examples: Supabase (MCP path), Airtable (no-MCP path).
 - **Stack plugin skill** (`supabase`, `cloudflare`, `wrangler`, etc.): Use for **operating inside a stack you're already on** — see the Supabase/Cloudflare disambiguations below. Don't route routine stack work through `api-integrate`.
 - **A fork's own vendor-specific skill** (if one exists, e.g. a fork-added `stripe-inspect`): prefer it when it's more specific than the generic `api-integrate` path — don't force every integration through one skill.
-- See also `.cursor/rules/api-integration/RULE.mdc` for the globs-scoped principles this skill implements (`alwaysApply: false`).
+- See also `.claude/rules/api-integration.md` for the globs-scoped principles this skill implements (`alwaysApply: false`).
 
 ### Supabase: `supabase` vs `supabase-postgres-best-practices` vs `api-integrate`
 

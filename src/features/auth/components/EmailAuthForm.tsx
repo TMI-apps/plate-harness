@@ -25,6 +25,80 @@ const compactFieldSx = {
   "& .MuiInputBase-root": { fontSize: { xs: "0.875rem", sm: "1rem" } },
 };
 
+interface CompactFieldProps {
+  label: string;
+  type: "email" | "password";
+  value: string;
+  onChange: (value: string) => void;
+  autoComplete: string;
+}
+
+/** Required, dense text field used for the email and password inputs. */
+const CompactField = ({ label, type, value, onChange, autoComplete }: CompactFieldProps) => (
+  <Input
+    label={label}
+    type={type}
+    value={value}
+    onChange={(event: React.ChangeEvent<HTMLInputElement>) => onChange(event.target.value)}
+    required
+    fullWidth
+    size="small"
+    margin="dense"
+    autoComplete={autoComplete}
+    sx={compactFieldSx}
+  />
+);
+
+interface FormMessagesProps {
+  error: string | null;
+  success: string | null;
+}
+
+const FormMessages = ({ error, success }: FormMessagesProps) => (
+  <>
+    {error && (
+      <Alert severity="error" sx={formInlineAlertSx}>
+        {error}
+      </Alert>
+    )}
+    {success && (
+      <Alert severity="success" sx={formInlineAlertSx}>
+        {success}
+      </Alert>
+    )}
+  </>
+);
+
+const getSubmitLabel = (mode: EmailAuthMode, loading: boolean): string => {
+  if (loading) return "Please wait…";
+  if (mode === "forgot-password") return "Send reset link";
+  if (mode === "sign-up") return "Create account";
+  return "Sign in with email";
+};
+
+interface ModeLinkProps {
+  mode: EmailAuthMode;
+  onModeChange: (mode: EmailAuthMode) => void;
+}
+
+/** "Forgot password?" under sign-in, "Back to sign in" under forgot-password. */
+const ModeLink = ({ mode, onModeChange }: ModeLinkProps) => {
+  if (mode === "sign-up") return null;
+  const isForgotMode = mode === "forgot-password";
+  return (
+    <Box sx={{ mt: 0.5, textAlign: isForgotMode ? "left" : "right" }}>
+      <Link
+        component="button"
+        type="button"
+        variant="caption"
+        onClick={() => onModeChange(isForgotMode ? "sign-in" : "forgot-password")}
+      >
+        {isForgotMode ? "Back to sign in" : "Forgot password?"}
+      </Link>
+    </Box>
+  );
+};
+
 export const EmailAuthForm = ({ authDisabled = false }: EmailAuthFormProps) => {
   const { login, signUp, requestPasswordReset, loading, clearAuthError } = useAuthContext();
   const { validateEmailField, validatePasswordField } = useEmailAuthValidation();
@@ -36,77 +110,40 @@ export const EmailAuthForm = ({ authDisabled = false }: EmailAuthFormProps) => {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const isForgotMode = mode === "forgot-password";
-  const displayError = validationError;
 
-  const handleModeChange = (_: React.MouseEvent<HTMLElement>, newMode: EmailAuthMode | null) => {
+  const clearMessages = () => {
+    setValidationError(null);
+    setSuccessMessage(null);
+    clearAuthError();
+  };
+
+  const handleModeChange = (newMode: EmailAuthMode | null) => {
     if (!newMode) return;
     setMode(newMode);
-    setValidationError(null);
-    setSuccessMessage(null);
-    clearAuthError();
-  };
-
-  const handleForgotPassword = () => {
-    setMode("forgot-password");
-    setValidationError(null);
-    setSuccessMessage(null);
-    clearAuthError();
-  };
-
-  const handleBackToSignIn = () => {
-    setMode("sign-in");
-    setValidationError(null);
-    setSuccessMessage(null);
-    clearAuthError();
+    clearMessages();
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (authDisabled) {
-      return;
-    }
-    setValidationError(null);
-    setSuccessMessage(null);
-    clearAuthError();
+    if (authDisabled) return;
+    clearMessages();
 
-    const emailError = validateEmailField(email);
-    if (emailError) {
-      setValidationError(emailError);
+    const fieldError =
+      validateEmailField(email) ?? (isForgotMode ? null : validatePasswordField(password));
+    if (fieldError) {
+      setValidationError(fieldError);
       return;
     }
 
     if (isForgotMode) {
-      const sent = await requestPasswordReset(email);
-      if (sent) {
-        setSuccessMessage(PASSWORD_RESET_SENT_MESSAGE);
-      }
-      return;
-    }
-
-    const passwordError = validatePasswordField(password);
-    if (passwordError) {
-      setValidationError(passwordError);
+      if (await requestPasswordReset(email)) setSuccessMessage(PASSWORD_RESET_SENT_MESSAGE);
       return;
     }
 
     resetRedirect();
-
-    if (mode === "sign-up") {
-      const credentials: SignUpCredentials = { email: email.trim(), password };
-      await signUp(credentials);
-      return;
-    }
-
-    const credentials: LoginCredentials = { email: email.trim(), password };
-    await login(credentials);
+    const credentials: LoginCredentials & SignUpCredentials = { email: email.trim(), password };
+    await (mode === "sign-up" ? signUp(credentials) : login(credentials));
   };
-
-  const submitLabel = (() => {
-    if (loading) return "Please wait…";
-    if (isForgotMode) return "Send reset link";
-    if (mode === "sign-up") return "Create account";
-    return "Sign in with email";
-  })();
 
   return (
     <Box component="form" onSubmit={handleSubmit} sx={{ width: "100%" }}>
@@ -114,7 +151,7 @@ export const EmailAuthForm = ({ authDisabled = false }: EmailAuthFormProps) => {
         <ToggleButtonGroup
           value={mode}
           exclusive
-          onChange={handleModeChange}
+          onChange={(_, newMode: EmailAuthMode | null) => handleModeChange(newMode)}
           fullWidth
           size="small"
           sx={{ mb: formStackSpacing.section }}
@@ -124,61 +161,27 @@ export const EmailAuthForm = ({ authDisabled = false }: EmailAuthFormProps) => {
         </ToggleButtonGroup>
       )}
 
-      {displayError && (
-        <Alert severity="error" sx={formInlineAlertSx}>
-          {displayError}
-        </Alert>
-      )}
+      <FormMessages error={validationError} success={successMessage} />
 
-      {successMessage && (
-        <Alert severity="success" sx={formInlineAlertSx}>
-          {successMessage}
-        </Alert>
-      )}
-
-      <Input
+      <CompactField
         label="Email"
         type="email"
         value={email}
-        onChange={(event: React.ChangeEvent<HTMLInputElement>) => setEmail(event.target.value)}
-        required
-        fullWidth
-        size="small"
-        margin="dense"
+        onChange={setEmail}
         autoComplete="email"
-        sx={compactFieldSx}
       />
 
       {!isForgotMode && (
-        <Input
+        <CompactField
           label="Password"
           type="password"
           value={password}
-          onChange={(event: React.ChangeEvent<HTMLInputElement>) => setPassword(event.target.value)}
-          required
-          fullWidth
-          size="small"
-          margin="dense"
+          onChange={setPassword}
           autoComplete={mode === "sign-up" ? "new-password" : "current-password"}
-          sx={compactFieldSx}
         />
       )}
 
-      {mode === "sign-in" && (
-        <Box sx={{ textAlign: "right", mt: 0.5 }}>
-          <Link component="button" type="button" variant="caption" onClick={handleForgotPassword}>
-            Forgot password?
-          </Link>
-        </Box>
-      )}
-
-      {isForgotMode && (
-        <Box sx={{ mt: 0.5 }}>
-          <Link component="button" type="button" variant="caption" onClick={handleBackToSignIn}>
-            Back to sign in
-          </Link>
-        </Box>
-      )}
+      <ModeLink mode={mode} onModeChange={handleModeChange} />
 
       <Button
         type="submit"
@@ -187,7 +190,7 @@ export const EmailAuthForm = ({ authDisabled = false }: EmailAuthFormProps) => {
         disabled={loading || authDisabled}
         sx={{ mt: formStackSpacing.section }}
       >
-        {submitLabel}
+        {getSubmitLabel(mode, loading)}
       </Button>
 
       {mode === "sign-up" && (

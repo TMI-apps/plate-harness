@@ -79,7 +79,7 @@
       "Edit(./.prettierrc.json)",
       "Edit(./.editorconfig)",
       "Edit(./tsconfig*.json)",
-      "Edit(./.cursor/rules/**)",
+      "Edit(./.claude/rules/**)",
       "Edit(./.agents/skills/**)",
       "Edit(./.husky/**)",
       "Edit(./.github/workflows/**)",
@@ -100,9 +100,10 @@
       "Bash(mv:*)"
     ],
     "deny": [
-      "Read(./.env)",
-      "Read(./.env.*)",
-      "Read(./.dev.vars*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/.dev.vars*)",
+      "Read(!**/.env.example)",
       "Bash(git push --force:*)",
       "Bash(git push -f:*)"
     ]
@@ -130,6 +131,31 @@
             "shell": "bash",
             "command": "node \"$CLAUDE_PROJECT_DIR/scripts/deny-git-write-on-main.cjs\"",
             "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/lint-edited-file.cjs\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/type-check-on-stop.cjs\"",
+            "timeout": 120
           }
         ]
       }

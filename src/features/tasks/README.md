@@ -15,11 +15,13 @@ In-repo development backlog for coding agents and local UI.
 | Layer | Path | Purpose |
 |-------|------|---------|
 | Components | `components/` | `TasksBacklogPanel`, `ActiveTaskList`, `ArchiveTaskList`, task rows, `TasksAutosaveIndicator`, `TasksListEmptyState`, `taskStatusUi`, `DevTasksFab` |
-| Hooks | `hooks/` | `useAppTasksBacklog` — CRUD, reorder, archive/restore, dirty-aware text autosave |
+| Hooks | `hooks/` | `useAppTasksBacklog` composes `useTasksFeedback` (snackbar + autosave indicator), `useActiveTasksStore` (list + disk baseline), `useActiveTasksPersistence` (serialized saves, debounce), `useActiveTaskEdits` (row edits); `useTaskRowEditing` (one row's drafts) |
 | Services | `services/` | `appTasksDomain` (validation/logic), `appTasksApiService` (HTTP to dev API) |
 | Types | `types/` | `AppTask`, `ActiveTaskStatus`, `TaskStatus` |
 
-**Config SSOT:** `src/config/app-tasks.json` (active), `src/config/app-tasks-archive.json` (done).
+**Config SSOT:** `src/config/app-tasks.json` (active), `src/config/app-tasks-archive.json` (done). Each task has `title`, `description`, `status`, and an optional `outcome`: a kebab-case id shared by the slices of one size-cut outcome. Any other key fails the parse.
+
+- The `outcome` id is kept on parse, archive and restore but not shown on `/tasks`.
 
 **Dev API (Vite serve only):** `vite-plugin-dev-tasks.ts` — `/__dev/tasks`, `/__dev/tasks/archive`, `/__dev/tasks/restore`.
 

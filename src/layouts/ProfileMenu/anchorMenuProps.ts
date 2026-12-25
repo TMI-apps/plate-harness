@@ -1,11 +1,18 @@
 import type { MenuProps } from "@mui/material/Menu";
 
-export const getAnchorMenuProps = (
-  anchorEl: HTMLElement | null,
-  open: boolean,
-  onClose: () => void,
-  menuId = "account-menu"
-): MenuProps => ({
+interface AnchorMenuOptions {
+  anchorEl: HTMLElement | null;
+  open: boolean;
+  onClose: () => void;
+  menuId?: string;
+}
+
+export const getAnchorMenuProps = ({
+  anchorEl,
+  open,
+  onClose,
+  menuId = "account-menu",
+}: AnchorMenuOptions): MenuProps => ({
   id: menuId,
   anchorEl,
   open,

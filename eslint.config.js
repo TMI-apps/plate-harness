@@ -49,6 +49,12 @@ export default defineConfig([
       'react-hooks/exhaustive-deps': 'warn',
     },
   },
+  {
+    files: ['**/*.test.{ts,tsx}'],
+    rules: {
+      'max-lines-per-function': 'off',
+    },
+  },
   // Prevent feature components from importing hooks or services
   {
     files: ['src/features/**/components/**'],
