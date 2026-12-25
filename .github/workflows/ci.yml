@@ -126,6 +126,10 @@ jobs:
         if: env.RELEASE_PR != 'true'
         run: pnpm arch:check:ci
 
+      - name: Agent config mirrors in sync (.claude/skills, .cursor/rules)
+        if: env.RELEASE_PR != 'true'
+        run: node scripts/sync-agent-config.mjs --check
+
       - name: Run tests (related on PRs and pushes, full nightly or manual)
         if: env.RELEASE_PR != 'true'
         env:

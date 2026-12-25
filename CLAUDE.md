@@ -1,12 +1,12 @@
 # CLAUDE.md
 
-Claude Code entry point. `AGENTS.md` is the vendor-neutral SSOT for project memory (Cursor, Claude Code, Codex); this file only imports it and adds Claude-specific notes. Do not duplicate `AGENTS.md` content here.
+Claude Code notes on top of `AGENTS.md`; do not duplicate it here.
 
 @AGENTS.md
 
 ## Claude Code notes
 
-- **Skills:** live in `.agents/skills/<name>/SKILL.md` (vendor-neutral; intentionally not moved to `.claude/skills/`). Claude Code does **not** auto-list them, so the Skill tool will not show them (or shows only stale user-level copies). For any workflow request (`/plan`, `/finish`, `/validate`, `/push`, `/router`, ...) or non-trivial task: first read `.agents/skills/router/SKILL.md` § Skill index, then open the matching `.agents/skills/<name>/SKILL.md` by path and follow it. Prefer the repo copy over any same-named user-level skill.
-- **Rules:** bodies live in `.cursor/rules/**/RULE.mdc` (SSOT, also read by Cursor). Open the relevant one on demand; `.claude/rules/*.md` are thin pointers only.
+- **Skills:** the source is `.agents/skills/<name>/SKILL.md` (vendor-neutral); `.claude/skills/` is its generated mirror so the Skill tool lists them. Edit the source; pre-commit refreshes the mirror. Prefer the repo copy over any same-named user-level skill.
+- **Rules:** `.claude/rules/*.md` load natively (always, or by `paths:`); nothing to open by hand.
 - **Tool mapping:** skills written with Cursor wording map as — "Task subagent" → `Agent` tool; "AskQuestion" → `AskUserQuestion`; `~/.cursor/skills-cursor/*` → not available here, skip.
-- **Shell:** Windows. The Bash tool is Git Bash — follow `.cursor/rules/platform/RULE.mdc` § Git Bash; its PowerShell sections apply only in PowerShell.
+- **Shell:** in PowerShell or Git Bash (Windows), read the `platform` skill before the first command; plain bash (cloud sessions, macOS, Linux) needs nothing extra.

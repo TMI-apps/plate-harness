@@ -1,20 +1,20 @@
-# Domain — `.cursor/rules/**`
+# Domain — `.claude/rules/**`
 
 Audited by **Lens 2 (SSOT)**, **Lens 6 (catalog drift)**, **Lens 8 (loadability)**.
 
 ## Scope
 
-- `RULE.mdc` bodies and YAML frontmatter (`description`, `alwaysApply`, `globs`)
-- Cross-rule references and INDEX deep links
+- `.claude/rules/*.md` bodies and `paths:` frontmatter (generated `.cursor/rules/*.mdc` are out of scope)
+- Cross-rule references and `documentation/DOC_RULES_INDEX.md` deep links
 - Always-on context budget (advisory)
 
 ## SSOT rules
 
 | Concept | Owner |
 |---------|-------|
-| Rule prose | `.cursor/rules/<category>/RULE.mdc` |
+| Rule prose | `.claude/rules/<category>.md` |
 | Short description | YAML `description` in same file |
-| Topic index | `.cursor/rules/INDEX.md` |
+| Topic index | `documentation/DOC_RULES_INDEX.md` |
 
 ## Common findings
 

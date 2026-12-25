@@ -11,10 +11,42 @@
  * - package.json - Scripts that run validation (validate:structure)
  * - documentation/PROJECT-STRUCTURE-VALIDATION.md - User documentation
  * - ARCHITECTURE.md - Architecture documentation
- * - .cursor/rules/file-placement/RULE.mdc - File placement rules
- * - .cursor/rules/architecture/RULE.mdc - Architecture rules
+ * - .claude/rules/file-placement.md - File placement rules
+ * - .claude/rules/architecture.md - Architecture rules
  */
 /** @type {import('./scripts/project-structure-validator').ProjectStructureConfig} */
+// One skill folder layout, shared by the source (.agents/skills) and its generated mirror (.claude/skills).
+const SKILL_FOLDERS = [
+  {
+    name: "*",
+    children: [
+      { name: "SKILL.md" },
+      { name: "patterns.md" },
+      { name: "AGENTS.md" },
+      { name: "README.md" },
+      { name: "metadata.json" },
+      {
+        name: "references",
+        children: [{ name: "*.md" }],
+      },
+      {
+        name: "rules",
+        children: [{ name: "*.md" }],
+      },
+      {
+        name: "scripts",
+        children: [
+          { name: "*.py" },
+          { name: "*.cjs" },
+          { name: "*.js" },
+          { name: "*.sh" },
+          { name: "*.mjs" },
+        ],
+      },
+    ],
+  },
+];
+
 module.exports = {
   structure: [
     // Root level: src folder
@@ -590,6 +622,7 @@ module.exports = {
       children: [
         { name: "*.js" },
         { name: "*.cjs" }, // CommonJS modules (e.g. change-classify SSOT)
+        { name: "*.mjs" }, // ES modules (e.g. sync-agent-config)
         { name: "*.json" },
         { name: "*.ps1" }, // PowerShell scripts
       ],
@@ -605,20 +638,13 @@ module.exports = {
         { name: "README.md" },
       ],
     },
-    // Cursor rules (IDE-specific, allow all subdirectories)
+    // Cursor config; rules are generated from .claude/rules by scripts/sync-agent-config.mjs — do not edit
     {
       name: ".cursor",
       children: [
         {
           name: "rules",
-          children: [
-            {
-              name: "*",
-              children: [{ name: "RULE.mdc" }],
-            },
-            { name: "README.md" },
-            { name: "INDEX.md" },
-          ],
+          children: [{ name: "*.mdc" }, { name: ".generated.json" }],
         },
         {
           name: "plans",
@@ -668,48 +694,21 @@ module.exports = {
             },
           ],
         },
-        {
-          name: "skills",
-          children: [
-            {
-              name: "*",
-              children: [
-                { name: "SKILL.md" },
-                { name: "patterns.md" },
-                { name: "AGENTS.md" },
-                { name: "README.md" },
-                { name: "metadata.json" },
-                {
-                  name: "references",
-                  children: [{ name: "*.md" }],
-                },
-                {
-                  name: "rules",
-                  children: [{ name: "*.md" }],
-                },
-                {
-                  name: "scripts",
-                  children: [
-                    { name: "*.py" },
-                    { name: "*.cjs" },
-                    { name: "*.js" },
-                    { name: "*.sh" },
-                    { name: "*.mjs" },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
+        { name: "skills", children: SKILL_FOLDERS },
       ],
     },
-    // Claude Code project config (thin rule pointers + settings)
+    // Claude Code project config: rules (SSOT), generated skills mirror, settings
     {
       name: ".claude",
       children: [
         {
           name: "rules",
           children: [{ name: "*.md" }],
+        },
+        // Generated mirror of .agents/skills (scripts/sync-agent-config.mjs, agent-sync.config.json)
+        {
+          name: "skills",
+          children: [...SKILL_FOLDERS, { name: ".generated.json" }],
         },
         { name: "settings.json" },
         { name: "settings.local.json" },
@@ -786,6 +785,7 @@ module.exports = {
     { name: "README.md" },
     { name: "AGENTS.md" },
     { name: "CLAUDE.md" },
+    { name: "agent-sync.config.json" }, // .agents/skills → .claude/skills, .claude/rules → .cursor/rules mirror config
     { name: ".mcp.json" },
     { name: "ARCHITECTURE.md" },
     { name: "CHANGELOG.md" },

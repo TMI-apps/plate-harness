@@ -21,9 +21,8 @@ const FRONTMATTER_REGEX = /^---\r?\n([\s\S]*?)\r?\n---/;
  * pairs: a single stray backtick anywhere in a file skews every later pair
  * and silently hides real refs.
  */
-const PATH_TOKEN_REGEX = /(?:\.cursor|\.agents|documentation|src)\/[A-Za-z0-9._<>[\]{}*@/-]+/g;
-const RULE_SHORTHAND_REGEX = /\b[a-z0-9-]+\/RULE\.mdc\b/gi;
-const RULE_SHORTHAND_EXACT = /^[a-z0-9-]+\/RULE\.mdc$/i;
+const PATH_TOKEN_REGEX =
+  /(?:\.cursor|\.claude|\.agents|documentation|src)\/[A-Za-z0-9._<>[\]{}*@/-]+/g;
 
 /** Placeholders (`<name>`, `[feature]`) and globs are templates, not refs. */
 const TEMPLATE_CHARS = /[<>[\]{}*?]/;
@@ -43,7 +42,7 @@ function extractRefs(content) {
       refs.add(cleaned);
     }
   };
-  for (const regex of [PATH_TOKEN_REGEX, RULE_SHORTHAND_REGEX]) {
+  for (const regex of [PATH_TOKEN_REGEX]) {
     regex.lastIndex = 0;
     let match;
     while ((match = regex.exec(content)) !== null) {
@@ -108,20 +107,12 @@ function loadManifest(manifestPath) {
   return out;
 }
 
+/** Claude Code rule: loads at every launch unless its frontmatter scopes it with `paths:`. */
 function parseFrontmatter(filePath) {
   const content = fs.readFileSync(filePath, "utf8");
   const match = content.match(FRONTMATTER_REGEX);
-  if (!match) {
-    return { ok: false, error: "missing frontmatter", alwaysApply: null };
-  }
-  const body = match[1];
-  const always = body.match(/alwaysApply:\s*(true|false)/i);
-  const desc = body.match(/description:\s*["']?([^"'\n]+)["']?/);
-  return {
-    ok: true,
-    alwaysApply: always ? always[1].toLowerCase() === "true" : null,
-    description: desc ? desc[1].trim() : null,
-  };
+  const scoped = Boolean(match && /^paths:/m.test(match[1]));
+  return { ok: true, alwaysOn: !scoped };
 }
 
 function lineCount(filePath) {
@@ -129,24 +120,17 @@ function lineCount(filePath) {
 }
 
 function collectRuleFiles() {
-  const rulesDir = path.join(ROOT, ".cursor", "rules");
-  const files = [];
+  const rulesDir = path.join(ROOT, ".claude", "rules");
   if (!fs.existsSync(rulesDir)) {
-    return files;
+    return [];
   }
-  for (const entry of fs.readdirSync(rulesDir, { withFileTypes: true })) {
-    if (!entry.isDirectory()) {
-      continue;
-    }
-    const mdc = path.join(rulesDir, entry.name, "RULE.mdc");
-    if (fs.existsSync(mdc)) {
-      files.push(mdc);
-    }
-  }
-  return files;
+  return fs
+    .readdirSync(rulesDir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".md"))
+    .map((entry) => path.join(rulesDir, entry.name));
 }
 
-const REPO_PREFIXES = [".cursor/", ".agents/", "documentation/", "src/"];
+const REPO_PREFIXES = [".cursor/", ".claude/", ".agents/", "documentation/", "src/"];
 const REJECT_PREFIXES = ["http://", "https://", ...NON_REPO_PREFIXES];
 
 function looksLikeRepoPath(value) {
@@ -156,18 +140,14 @@ function looksLikeRepoPath(value) {
   if (REJECT_PREFIXES.some((prefix) => value.startsWith(prefix))) {
     return false;
   }
-  return (
-    REPO_PREFIXES.some((prefix) => value.startsWith(prefix)) || RULE_SHORTHAND_EXACT.test(value)
-  );
+  return REPO_PREFIXES.some((prefix) => value.startsWith(prefix));
 }
 
 function resolveRef(ref, sourceFile) {
   const normalized = ref.replace(/^\.\//, "");
-  if (/^[a-z0-9-]+\/RULE\.mdc$/i.test(normalized)) {
-    return path.join(ROOT, ".cursor", "rules", normalized);
-  }
   if (
     normalized.startsWith(".cursor/") ||
+    normalized.startsWith(".claude/") ||
     normalized.startsWith(".agents/") ||
     normalized.startsWith("documentation/") ||
     normalized.startsWith("src/")
@@ -273,17 +253,11 @@ function collectRuleFacts(ruleFiles) {
     if (!fm.ok) {
       facts.frontmatterIssues.push({ file: rel, error: fm.error });
     }
-    if (fm.alwaysApply === true) {
+    if (fm.alwaysOn) {
       facts.alwaysOnLines += lines;
       facts.alwaysOnBytes += bytes;
     }
-    facts.rules.push({
-      file: rel,
-      lines,
-      bytes,
-      alwaysApply: fm.alwaysApply,
-      description: fm.description,
-    });
+    facts.rules.push({ file: rel, lines, bytes, alwaysOn: fm.alwaysOn });
   }
   return facts;
 }
