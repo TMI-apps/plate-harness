@@ -10,6 +10,7 @@ import Box from "@mui/material/Box";
 import Avatar from "@mui/material/Avatar";
 import Typography from "@mui/material/Typography";
 import CircularProgress from "@mui/material/CircularProgress";
+import { avatarSize } from "@/shared/theme/uiTokens";
 
 interface ProfileInfoProps {
   user: User | null;
@@ -28,7 +29,7 @@ export const ProfileInfo = ({ user, profile, profileLoading }: ProfileInfoProps)
       <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
         <Avatar
           src={avatarUrl || undefined}
-          sx={{ width: (theme) => theme.spacing(5), height: (theme) => theme.spacing(5) }}
+          sx={{ width: avatarSize.menu, height: avatarSize.menu }}
         >
           {avatarInitial || <PersonIcon />}
         </Avatar>

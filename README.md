@@ -4,6 +4,10 @@ A production-ready harness (boilerplate + agent harness) for building React appl
 
 **Live (production, `main`):** https://plate-harness.tom-fab.workers.dev — deployed by Cloudflare Workers Builds; every other branch gets its own preview URL. No Supabase project is connected, so sign-in is disabled there.
 
+[![How work moves through the harness: request, brief, plan, build, check, ship, then your verdict, with helper skills and guardrails](public/harness-overview.png)](public/harness-overview.png)
+
+_How work moves through the agent harness, in plain language. The running app serves the same page at `/harness`._
+
 ## Features
 
 - ⚡️ **Vite** - Fast build tool and dev server
@@ -22,7 +26,7 @@ A production-ready harness (boilerplate + agent harness) for building React appl
 | Area | Version |
 |------|---------|
 | Runtime / UI | React 19, MUI 9, React Router 7 |
-| Build | Vite 8, TypeScript 6 |
+| Build | Vite 8, TypeScript 7 (type-check) |
 | Data | TanStack Query 5, Supabase JS 2 |
 | Quality | ESLint 10, Vitest 4, Prettier 3, dependency-cruiser 17 |
 | Agent onboarding | Root `AGENTS.md` (see [ARCHITECTURE.md](./ARCHITECTURE.md)) |
@@ -107,37 +111,25 @@ pnpm format:check
 - Run `pnpm format` to auto-fix formatting issues
 - Run `pnpm lint:fix` to auto-fix linting issues
 
-### Using Cursor Agent
+### Letting your agent commit
 
-When using Cursor's AI agent to make commits, you may encounter permission issues. This section explains how to configure Cursor to allow Git commits. To allow the agent to perform Git commits automatically, configure the **Command Allowlist** in Cursor settings.
+**Requirement:** the agent can run `git add`, `git commit` and `git push` in your project; the loop commits for you once its checks pass.
 
-#### Configure Command Allowlist
-
-1. Open Cursor Settings (`Ctrl + ,`)
-2. Search for "Command Allowlist" or "allowlist"
-3. Add the following commands to the allowlist:
-   - `powershell`
-   - `Set-Location`
-   - `git diff`
-   - `git commit`
-   - `cd`
-   - `git add`
-
-**Why this is needed:** By default, Cursor's agent runs in a sandboxed environment. Adding these commands to the allowlist allows Git operations to run outside the sandbox, preventing permission errors (like `env.exe: couldn't create signal pipe, Win32 error 5`) when committing.
-
-**Note:** After adding these commands to the allowlist, the Cursor agent can perform Git commits without requiring elevated permissions (`all`), making the workflow smoother.
+If your editor's agent sandbox blocks git (on Windows this can show up as `env.exe: couldn't create signal pipe, Win32 error 5`), allow git commands for the agent in your editor's settings. Your agent can find the current setting for you.
 
 ## Quick Start Guide
 
-This guide uses **Option B (fork + clone)** so your project starts in your own GitHub repo.
+This guide starts your project in your own GitHub repo, made from this template.
 
-### Step 1: Fork this harness
+### Step 1: Create your repo from this template
 
 1. Open this repository on GitHub.
-2. Click **Fork**.
-3. Create the fork under your account or organization.
+2. Click **Use this template** → **Create a new repository**.
+3. Create it under your account or organization.
 
-### Step 2: Clone your fork and install dependencies
+A fork also works, but GitHub keeps Actions workflows off in a fork until you enable them in its Actions tab, so the checks on your pull requests would not start.
+
+### Step 2: Clone your repo and install dependencies
 
 ```bash
 git clone https://github.com/<your-org-or-username>/<your-repo-name>.git
@@ -149,7 +141,7 @@ pnpm install
 
 ### Step 3: Set up branch workflow for this repo
 
-Mode lives in `src/config/git-workflow.json`; what each mode does is the SSOT table in `.cursor/rules/git-workflow/RULE.mdc` § Mode behavior table. The `start` skill walks the setup.
+Mode lives in `src/config/git-workflow.json`; what each mode does is the SSOT table in `.claude/rules/git-workflow.md` § Mode behavior table. The onboarding gates (`.agents/skills/loop-backlog/references/onboarding.md`) walk the setup.
 
 | Mode | Daily work | Production | Config |
 |------|------------|------------|--------|
@@ -159,7 +151,7 @@ Mode lives in `src/config/git-workflow.json`; what each mode does is the SSOT ta
 
 Every mode: agents never commit or push to `main` (a Claude Code hook enforces it).
 
-**Model C:** no `develop`. Protect `main` (PR + required `test` and `pr-title` checks), set squash-only merges and allow auto-merge — see the table row **fork setup**.
+**Model C:** no `develop`, and nothing to set on GitHub. The agent guards `main` itself: it merges a pull request only by squash, with the pull request title as the commit, once the checks on its head are green (and starts them by hand when GitHub doesn't). Rules: `.claude/rules/git-workflow.md` § Guarding `main`.
 
 **Model A / B:** create `develop` once:
 
@@ -189,29 +181,43 @@ In local dev, use the floating **Tasks** button (bottom-right) to open `/tasks` 
 
 ### Step 5: Complete onboarding tasks
 
-Work through the dev task backlog at `/tasks` (or edit `src/config/app-tasks.json` directly). All sections are optional except what your app needs; configure what you want now and skip or archive the rest.
+Easiest: tell your coding agent **"set up my app"**. It walks you through these one at a time: it connects the tools it works through, asks a few questions about your app, and gives you a link whenever something has to happen on a website.
 
-#### Supabase (optional, needed for auth/database) 🔐
+Or work through the dev task backlog at `/tasks` yourself (or edit `src/config/app-tasks.json` directly). All sections are optional except what your app needs; configure what you want now and skip or archive the rest.
 
-1. Create a project at [supabase.com](https://supabase.com).
-2. Go to **Project Settings -> API**.
-3. Copy your **Project URL** and **Publishable Key**.
-4. Create `.env` in project root:
+#### Supabase: sign-in and database (optional) 🔐
 
-```bash
-VITE_SUPABASE_URL=your-project-url
-VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
-```
+**You need:** a Supabase account and two projects, one for the live app and one for staging (the free plan allows two): [supabase.com/dashboard](https://supabase.com/dashboard)
 
-5. Restart dev server after `.env` changes (`Ctrl+C`, then `pnpm dev`).
+**Done when:**
 
-6. **Sign in with Google (optional):** Enabling the provider in Supabase is not enough until Google Cloud allows Supabase’s callback URL. Follow the single checklist: [documentation/DOC_SUPABASE_GOOGLE_OAUTH.md](./documentation/DOC_SUPABASE_GOOGLE_OAUTH.md) (SSOT for dashboard steps).
+- `.env` in the project root holds your **staging** project's URL and **publishable** key (never the secret key; this one ends up in the browser):
 
-Legacy note: `VITE_SUPABASE_ANON_KEY` is still accepted for backward compatibility.
+  ```bash
+  VITE_SUPABASE_URL=your-project-url
+  VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+  ```
+
+- The dev server was restarted after the change (`pnpm dev`)
+- `/login` shows the sign-in panel and a sign-in works
+- *Google sign-in, if you want it:* a Google OAuth client allows Supabase's callback URL. Requirements: [DOC_SUPABASE_GOOGLE_OAUTH.md](./documentation/DOC_SUPABASE_GOOGLE_OAUTH.md)
+
+With the Supabase connector connected, your agent reads these values from your project itself; without it, the agent tells you which page shows them. (`VITE_SUPABASE_ANON_KEY` still works as the older name for the key.)
+
+#### Put your app online: Cloudflare (optional) 🌐
+
+**You need:** a Cloudflare account (the free plan is fine): [dash.cloudflare.com](https://dash.cloudflare.com)
+
+**Done when:**
+
+- Your GitHub repo is connected to Cloudflare Workers Builds, with `main` as the production branch and previews on for other branches
+- A pull request gets a comment with its own preview link
+
+Ask your agent to "do the hosting task"; it sets up the rest and checks it. Details: [DOC_CLOUDFLARE_WORKERS.md](./documentation/DOC_CLOUDFLARE_WORKERS.md)
 
 #### Airtable (optional) 📊
 
-Add `VITE_AIRTABLE_API_KEY`, `VITE_AIRTABLE_BASE_ID`, and `VITE_AIRTABLE_TABLE_ID` to `.env`. See `.agents/skills/api-integrate/SKILL.md` (Airtable worked example) for schema inspection.
+Add `VITE_AIRTABLE_API_KEY`, `VITE_AIRTABLE_BASE_ID`, and `VITE_AIRTABLE_TABLE_ID` to `.env`. See `.agents/skills/loop-plan/references/research-api.md` (Airtable worked example) for schema inspection. Not using Airtable? Tell your agent and it offers to remove the code.
 
 #### Theme customization (optional) 🎨
 
@@ -224,6 +230,7 @@ Collaborate with your coding agent to fill [documentation/DOC_APP_VISION.md](./d
 ### Step 6: Verify app routes
 
 - Home: `http://localhost:5173/`
+- Harness overview: `http://localhost:5173/harness`
 - Tasks (dev only, via FAB): `http://localhost:5173/tasks`
 - Login (when Supabase configured): use ProfileMenu in the topbar
 
@@ -233,26 +240,11 @@ Chrome DevTools device mode is enough for width breakpoints; it is **not** enoug
 
 ### You're ready
 
-Start building per your git-workflow mode (`src/config/git-workflow.json`) — `.cursor/rules/git-workflow/RULE.mdc` § Mode behavior table → **daily branch** and **production**.
+Start building per your git-workflow mode (`src/config/git-workflow.json`) — `.claude/rules/git-workflow.md` § Mode behavior table → **daily branch** and **production**.
 
 ## Installation
 
 For detailed installation instructions, see the [Quick Start Guide](#quick-start-guide) above.
-
-### Optional: Manual Supabase Setup
-
-If you prefer to set up Supabase manually (same as task #1 in the dev backlog):
-
-1. Create a `.env` file in the project root directory
-
-2. Add your Supabase credentials to `.env`:
-```
-VITE_SUPABASE_URL=your-project-url
-VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
-```
-**Note:** The legacy `VITE_SUPABASE_ANON_KEY` also works for backward compatibility.
-
-3. Restart the development server for environment variables to take effect
 
 ### Features
 
@@ -263,12 +255,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 
 ### Configuring Supabase Later
 
-If you skipped Supabase setup initially, you can configure it anytime:
-
-1. Open `/tasks` in local dev (floating button) or edit `.env` directly
-2. Add Supabase credentials to `.env` (see [Manual Supabase Setup](#optional-manual-supabase-setup))
-3. **Restart your development server** (`Ctrl+C` then `pnpm dev`)
-
+The app runs without Supabase. Set it up anytime: ask your agent, or follow [Step 5 § Supabase](#supabase-sign-in-and-database-optional-).
 
 ### Troubleshooting
 
@@ -302,7 +289,7 @@ If you skipped Supabase setup initially, you can configure it anytime:
 - `pnpm lint:fix` - Auto-fix ESLint errors
 - `pnpm format` - Format all code with Prettier
 - `pnpm format:check` - Check if code is formatted correctly
-- `pnpm type-check` - Run TypeScript type checking
+- `pnpm type-check` - Run TypeScript type checking (TypeScript 7; ESLint and other tools keep TypeScript 6)
 - `pnpm test` - Run tests
 - `pnpm test:ui` - Run tests with UI
 - `pnpm test:coverage` - Run tests with coverage
@@ -329,7 +316,7 @@ This project uses **GTS**, **ESLint**, and **Prettier** together for code qualit
 
 This starter targets **Cloudflare Workers** with static assets, deployed via **Workers Builds** (push-to-deploy). GitHub is the **CI/quality gate only** — it never deploys, and no `CLOUDFLARE_API_TOKEN` secret is needed.
 
-- **GitHub:** runs `ci.yml`; rulesets per mode (table rows **`main` ruleset** / **`develop` ruleset**). Under Model C, `main` requires a PR plus green `test` and `pr-title` checks; release-please opens release PRs.
+- **GitHub:** runs `ci.yml`. Under Model C the agent merges a PR to `main` only on green `test` on its head (`.claude/rules/git-workflow.md` § Guarding `main`); this repo's `main` ruleset (PR + green `test` and `pr-title`) is a second guard. release-please opens release PRs.
 - **Cloudflare Workers Builds:** builds and deploys on push — `main` → production, every other branch → its own preview (Model A/B: `develop` is the stable staging preview).
 
 To connect a fork:
@@ -397,7 +384,7 @@ Run tests:
 ```bash
 pnpm test
 pnpm test:classify   # classifier + executor unit tests
-pnpm test:run        # full Vitest suite (CI merge gate)
+pnpm test:run        # full Vitest suite (CI runs related tests per PR, the full suite nightly)
 pnpm test:staged     # dry-run — preview pre-commit test mode + paths
 pnpm test:staged:live # run the same tests as pre-commit without committing
 ```
@@ -415,8 +402,8 @@ GitHub Actions workflow runs on every push/PR:
 
 See [documentation/DOC_CONTRIBUTING.md](./documentation/DOC_CONTRIBUTING.md) for how to contribute safely. Key points:
 
-1. **Workflow & versioning** – Use [`.agents/skills/finish/SKILL.md`](./.agents/skills/finish/SKILL.md) before committing
-2. **Architecture** – Follow [`.cursor/rules/architecture/RULE.mdc`](./.cursor/rules/architecture/RULE.mdc)
+1. **Workflow & versioning** – Use [`.agents/skills/loop-ship/SKILL.md`](./.agents/skills/loop-ship/SKILL.md) before committing
+2. **Architecture** – Follow [`.claude/rules/architecture.md`](./.claude/rules/architecture.md)
 3. **Documentation index** – [documentation/DOC_INDEX.md](./documentation/DOC_INDEX.md) for all docs
 4. Ensure all checks pass (`pnpm lint`, `pnpm format:check`, `pnpm test:classify`, `pnpm test:run`, `pnpm validate:version-sync`)
 5. Update CHANGELOG.md for significant changes

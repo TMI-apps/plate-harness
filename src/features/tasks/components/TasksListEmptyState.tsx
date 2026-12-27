@@ -2,6 +2,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import ArchiveOutlined from "@mui/icons-material/ArchiveOutlined";
 import AssignmentOutlined from "@mui/icons-material/AssignmentOutlined";
+import { dividerColor, emptyStateIconSize, hoverSurfaceColor } from "@/shared/theme/uiTokens";
 
 type EmptyVariant = "active" | "archive";
 
@@ -33,13 +34,13 @@ export const TasksListEmptyState = ({ variant }: TasksListEmptyStateProps) => {
         px: 2,
         textAlign: "center",
         border: 1,
-        borderColor: "divider",
+        borderColor: dividerColor,
         borderStyle: "dashed",
         borderRadius: 2,
-        bgcolor: "action.hover",
+        bgcolor: hoverSurfaceColor,
       }}
     >
-      <Icon sx={{ fontSize: 40, color: "text.disabled", mb: 1 }} />
+      <Icon sx={{ fontSize: emptyStateIconSize, color: "text.disabled", mb: 1 }} />
       <Typography variant="subtitle1" color="text.secondary" gutterBottom>
         {title}
       </Typography>

@@ -9,6 +9,7 @@ import Paper from "@mui/material/Paper";
 import Select from "@mui/material/Select";
 import Typography from "@mui/material/Typography";
 import Chip from "@mui/material/Chip";
+import { taskTitleText } from "@/shared/theme/uiTokens";
 
 interface ArchiveTaskRowProps {
   task: AppTask;
@@ -44,7 +45,7 @@ export const ArchiveTaskRow = ({ task, displayIndex, onRestore }: ArchiveTaskRow
           <Typography
             variant="body1"
             onClick={() => setExpanded((v) => !v)}
-            sx={{ cursor: "pointer", fontWeight: 500, lineHeight: 1.4, wordBreak: "break-word" }}
+            sx={{ cursor: "pointer", ...taskTitleText, wordBreak: "break-word" }}
           >
             {task.title}
           </Typography>

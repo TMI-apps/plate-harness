@@ -1,6 +1,9 @@
-import type { ActiveTaskStatus, AppTask } from "@/features/tasks/types/appTask.types";
+import type { ActiveTaskStatus, AppTask, TaskLists } from "@/features/tasks/types/appTask.types";
 
-const TASK_KEYS = new Set(["title", "description", "status"]);
+const TASK_KEYS = new Set(["title", "description", "status", "outcome"]);
+
+/** Outcome ids are lap slugs: lowercase words joined by single hyphens. */
+const KEBAB_CASE_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 function assertPlainTask(value: unknown, index: number): Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
@@ -15,12 +18,28 @@ function assertPlainTask(value: unknown, index: number): Record<string, unknown>
   return record;
 }
 
+function readOutcomeId(record: Record<string, unknown>, index: number): Pick<AppTask, "outcome"> {
+  if (!("outcome" in record)) {
+    return {};
+  }
+  const { outcome } = record;
+  if (typeof outcome !== "string" || !KEBAB_CASE_ID.test(outcome)) {
+    throw new Error(`Invalid outcome id at index ${index}`);
+  }
+  return { outcome };
+}
+
 function readTaskFields(record: Record<string, unknown>, index: number): AppTask {
   const { title, description, status } = record;
   if (typeof title !== "string" || typeof description !== "string" || typeof status !== "string") {
     throw new Error(`Invalid task fields at index ${index}`);
   }
-  return { title, description, status: status as AppTask["status"] };
+  return {
+    title,
+    description,
+    status: status as AppTask["status"],
+    ...readOutcomeId(record, index),
+  };
 }
 
 export function parseActiveTasks(data: unknown): AppTask[] {
@@ -63,40 +82,30 @@ export function displayIndexToArchiveIndex(displayIndex: number, archiveLength: 
 }
 
 export function completeActiveTaskAtIndex(
-  active: AppTask[],
-  archive: AppTask[],
+  { active, archive }: TaskLists,
   index: number
-): { active: AppTask[]; archive: AppTask[] } {
+): TaskLists {
   if (index < 0 || index >= active.length) {
     throw new Error("Active index out of range");
   }
   const task = active[index];
   const nextActive = active.filter((_, i) => i !== index);
-  const archived: AppTask = {
-    title: task.title,
-    description: task.description,
-    status: "done",
-  };
+  const archived: AppTask = { ...task, status: "done" };
   return { active: nextActive, archive: [...archive, archived] };
 }
 
 export function restoreFromArchiveDisplayIndex(
-  active: AppTask[],
-  archive: AppTask[],
+  { active, archive }: TaskLists,
   displayIndex: number,
   status: ActiveTaskStatus
-): { active: AppTask[]; archive: AppTask[] } {
+): TaskLists {
   if (displayIndex < 0 || displayIndex >= archive.length) {
     throw new Error("Archive display index out of range");
   }
   const archiveIndex = displayIndexToArchiveIndex(displayIndex, archive.length);
   const task = archive[archiveIndex];
   const nextArchive = archive.filter((_, i) => i !== archiveIndex);
-  const restored: AppTask = {
-    title: task.title,
-    description: task.description,
-    status,
-  };
+  const restored: AppTask = { ...task, status };
   return { active: [restored, ...active], archive: nextArchive };
 }
 

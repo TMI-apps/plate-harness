@@ -3,7 +3,10 @@ import { createRoot } from "react-dom/client";
 import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import { theme } from "@/shared/theme/theme";
+import { installGlobalErrorReporting } from "@/features/error-reporting/services/installGlobalErrorReporting";
 import App from "./App.tsx";
+
+installGlobalErrorReporting();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

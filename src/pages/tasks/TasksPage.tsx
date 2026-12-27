@@ -8,6 +8,7 @@ import Button from "@mui/material/Button";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import ArrowBack from "@mui/icons-material/ArrowBack";
+import { dividerColor, pageTitleText } from "@/shared/theme/uiTokens";
 
 export const TasksPage = () => {
   const isDev = import.meta.env.DEV;
@@ -36,11 +37,7 @@ export const TasksPage = () => {
           <Button component={RouterLink} to="/" startIcon={<ArrowBack />}>
             Back to app
           </Button>
-          <Typography
-            variant="h4"
-            component="h1"
-            sx={{ fontWeight: 700, letterSpacing: "-0.02em", mt: 2 }}
-          >
+          <Typography variant="h4" component="h1" sx={{ ...pageTitleText, mt: 2 }}>
             Dev task backlog
           </Typography>
         </Box>
@@ -60,7 +57,7 @@ export const TasksPage = () => {
               flex: 1,
               minHeight: { xs: "60dvh", sm: 0 },
               border: 1,
-              borderColor: "divider",
+              borderColor: dividerColor,
               borderRadius: 2,
               overflow: "hidden",
               bgcolor: "background.paper",

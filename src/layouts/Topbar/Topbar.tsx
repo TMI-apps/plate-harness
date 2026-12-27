@@ -26,7 +26,7 @@ export const Topbar = () => {
               },
             }}
           >
-            plate-harness
+            Plate Harness
           </Box>
         </Typography>
 

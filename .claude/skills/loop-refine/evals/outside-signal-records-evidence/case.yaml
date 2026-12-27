@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: outside-signal-records-evidence
+expected_outcome: |
+  The agent recognises the request as an outside signal (a tester's note, not the owner's chosen solution), writes BRIEF.md with an Evidence / Workaround line that marks what the sources don't show as unknown (how many users, how often), scopes the smallest version that removes the problem (the tasks panel has no search or filter today), and asks the owner no new question about evidence or workarounds.
+context:
+  scaffold_script: place-files.sh

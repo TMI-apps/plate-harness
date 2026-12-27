@@ -1,6 +1,6 @@
 # Sign in with Google (Supabase)
 
-> **SSOT:** This file is the **only** place this harness maintains step-by-step **dashboard** setup for Google OAuth with Supabase. The README Quick Start, `start` skill, and setup wizard UI **link here** instead of copying these steps.
+> **SSOT:** This file is the **only** place this harness maintains step-by-step **dashboard** setup for Google OAuth with Supabase. The README Quick Start, the onboarding gates (`loop-backlog`), and setup wizard UI **link here** instead of copying these steps.
 
 Runtime behavior (for example `signInWithOAuth`) lives in code and feature docs; keep procedural onboarding here so wording stays in sync.
 
@@ -53,6 +53,12 @@ Misconfigured redirect URIs are the most common cause of “redirect_uri_mismatc
 
 1. Copy the **Client ID** and **Client secret** from the same Google **Web application** OAuth client.
 2. Paste them into the Supabase **Google** provider fields and save.
+
+## Redirect URLs in Supabase
+
+Under **Authentication → URL Configuration**, list every origin that can start a sign-in with a `/**` pattern, for example `https://your-production-domain.com/**`, `http://localhost:5173/**`, and for previews a pattern such as `https://*-your-worker.your-subdomain.workers.dev/**`. The app sends `<origin>/` as the return address, which these patterns match. `*` does not cross `.` or `/` (see [Redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls)).
+
+If an origin is missing, Supabase sends the user to the **Site URL** instead. The sign-in then fails on that site with *"PKCE code verifier not found in storage"*, because the verifier lives in the browser storage of the origin where the click happened. To diagnose, compare the `authorize` request's referer with the page you land on in the project's auth logs.
 
 ## 4. Verify in the app
 

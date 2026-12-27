@@ -1,26 +1,53 @@
 import type { AuthError } from "@/shared/services/supabaseService";
 import { getErrorMessage } from "@/shared/utils/errorUtils";
-import { GENERIC_AUTH_ERROR_MESSAGE } from "@/features/auth/types/authMessages";
+import {
+  DUPLICATE_SIGNUP_MESSAGE,
+  GENERIC_AUTH_ERROR_MESSAGE,
+} from "@/features/auth/types/authMessages";
 
-const INVALID_CREDENTIALS_MESSAGES = [
-  "invalid login credentials",
-  "invalid credentials",
-  "invalid email or password",
+export { DUPLICATE_SIGNUP_MESSAGE };
+
+interface AuthErrorRule {
+  /** Supabase `error.code`, when the error kind has one. */
+  code?: string;
+  /** Lowercase fragments matched against the error message. */
+  fragments: string[];
+  userMessage: string;
+}
+
+/** First match wins; order is the precedence. */
+const AUTH_ERROR_RULES: AuthErrorRule[] = [
+  {
+    code: "invalid_credentials",
+    fragments: ["invalid login credentials", "invalid credentials", "invalid email or password"],
+    userMessage: "Invalid email or password.",
+  },
+  {
+    code: "email_not_confirmed",
+    fragments: ["email not confirmed", "email_not_confirmed"],
+    userMessage: "Please confirm your email address before signing in.",
+  },
+  {
+    code: "user_already_registered",
+    fragments: ["user already registered", "already been registered", "already registered"],
+    userMessage:
+      "An account with this email already exists. Sign in with Google or reset your password.",
+  },
+  {
+    code: "weak_password",
+    fragments: ["weak password", "password should be at least"],
+    userMessage: "Password is too weak. Use at least 6 characters.",
+  },
+  {
+    code: "over_request_rate_limit",
+    fragments: ["rate limit", "too many requests", "over_request_rate_limit"],
+    userMessage: "Too many attempts. Please wait a few minutes and try again.",
+  },
+  {
+    fragments: ["failed to fetch", "network", "networkerror", "connection", "timeout"],
+    userMessage: "Network error. Please check your connection and try again.",
+  },
 ];
-
-const EMAIL_NOT_CONFIRMED_MESSAGES = ["email not confirmed", "email_not_confirmed"];
-
-const ALREADY_REGISTERED_MESSAGES = [
-  "user already registered",
-  "already been registered",
-  "already registered",
-];
-
-const WEAK_PASSWORD_MESSAGES = ["weak password", "password should be at least"];
-
-const RATE_LIMIT_MESSAGES = ["rate limit", "too many requests", "over_request_rate_limit"];
-
-const NETWORK_MESSAGES = ["failed to fetch", "network", "networkerror", "connection", "timeout"];
 
 const containsAny = (message: string, fragments: string[]): boolean =>
   fragments.some((fragment) => message.includes(fragment));
@@ -37,41 +64,22 @@ const getErrorCode = (error: unknown): string | undefined => {
  * Maps Supabase and client auth errors to safe English user-facing strings.
  */
 export const mapAuthError = (error: unknown): string => {
-  const message = getErrorMessage(error).toLowerCase();
+  const originalMessage = getErrorMessage(error);
+  const message = originalMessage.toLowerCase();
   const code = getErrorCode(error);
 
-  if (code === "invalid_credentials" || containsAny(message, INVALID_CREDENTIALS_MESSAGES)) {
-    return "Invalid email or password.";
-  }
-
-  if (code === "email_not_confirmed" || containsAny(message, EMAIL_NOT_CONFIRMED_MESSAGES)) {
-    return "Please confirm your email address before signing in.";
-  }
-
-  if (code === "user_already_registered" || containsAny(message, ALREADY_REGISTERED_MESSAGES)) {
-    return "An account with this email already exists. Sign in with Google or reset your password.";
-  }
-
-  if (code === "weak_password" || containsAny(message, WEAK_PASSWORD_MESSAGES)) {
-    return "Password is too weak. Use at least 6 characters.";
-  }
-
-  if (code === "over_request_rate_limit" || containsAny(message, RATE_LIMIT_MESSAGES)) {
-    return "Too many attempts. Please wait a few minutes and try again.";
-  }
-
-  if (containsAny(message, NETWORK_MESSAGES)) {
-    return "Network error. Please check your connection and try again.";
+  const rule = AUTH_ERROR_RULES.find(
+    (candidate) =>
+      (candidate.code !== undefined && candidate.code === code) ||
+      containsAny(message, candidate.fragments)
+  );
+  if (rule) {
+    return rule.userMessage;
   }
 
   if (message.includes("supabase") && message.includes("configured")) {
     return "Authentication requires Supabase to be configured.";
   }
 
-  const originalMessage = getErrorMessage(error);
-  if (originalMessage) {
-    return originalMessage;
-  }
-
-  return GENERIC_AUTH_ERROR_MESSAGE;
+  return originalMessage || GENERIC_AUTH_ERROR_MESSAGE;
 };

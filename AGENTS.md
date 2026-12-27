@@ -6,71 +6,76 @@ Project memory for coding agents (Cursor, Claude Code, Codex, and other AGENTS.m
 
 **plate-harness** — Vite + React 19 + TypeScript + MUI + Supabase + TanStack Query harness (boilerplate + agent harness) with strict, enforced architecture.
 
-- **Stack:** Vite 8, React 19, TypeScript 6 (strict), MUI 9, TanStack Query 5, Supabase 2, Airtable (optional module), React Router 7, Vitest 4, ESLint 10 + GTS + Prettier, Husky + lint-staged, dependency-cruiser. Pin versions in `package.json`.
+- **Stack and versions:** `package.json` (pinned). Airtable is an optional module.
 - **Package manager:** `pnpm@9.15.4` (enforced via `packageManager` field — do **not** use npm or yarn).
 
 ## Workflow — agent skills
 
-Project agent workflows live under **`.agents/skills/<name>/SKILL.md`**. **Full catalog and routing:** `.agents/skills/router/SKILL.md` § Skill index.
+Project agent workflows live under **`.agents/skills/<name>/SKILL.md`** (SSOT; `.claude/skills/` is a generated mirror). **Registry:** `.agents/skills/router/references/catalog.md`. **Routing (read first for ambiguous work):** `.agents/skills/router/SKILL.md` + `router/references/loop-map.md`.
 
-**Routing:** For ambiguous work, read `.agents/skills/router/SKILL.md` first.
+**Product context:** Fill `documentation/DOC_APP_VISION.md` (seeded onboarding task; gates in `.agents/skills/loop-backlog/references/onboarding.md`).
 
-**Product context:** Fill `documentation/DOC_APP_VISION.md` (see `.agents/skills/start/SKILL.md`).
+Layer model: `documentation/DOC_AGENT_WORKFLOW_LAYERS.md`. Decisions jobs made: `documentation/DOC_DECISION_LOG.md` (a record, not guidance).
 
-Layer model: `documentation/DOC_AGENT_WORKFLOW_LAYERS.md`.
+**Package / pattern reuse:** `.agents/skills/spec-reuse-package/SKILL.md` (before custom generic subsystems).
 
-**Package / pattern reuse:** `.agents/skills/dont-reinvent-the-wheel/SKILL.md` (before custom generic subsystems).
-
-**Harness maintenance:** Coherence audit → `.agents/skills/align-harness/SKILL.md`. Context-cost pruning → `.agents/skills/tighten-harness/SKILL.md`. External intake → drop in `.agents/harness-inbox/` then `.agents/skills/update-harness/SKILL.md`.
+**Harness maintenance:** Coherence audit and context-cost pruning → `.agents/skills/meta-audit-harness/SKILL.md`. External intake → drop in `.agents/harness-inbox/` then `.agents/skills/meta-intake-harness/SKILL.md`.
 
 ## Rules
 
-**Bodies (SSOT):** `.cursor/rules/**/RULE.mdc` — open the file for full guidance; do not treat this catalog as the rule text.
+**Bodies (SSOT):** `.claude/rules/<name>.md` — open the file for full guidance; do not treat this catalog as the rule text. A rule without `paths:` frontmatter is always on; with `paths:` it loads only for matching files. Claude Code reads `.claude/rules/` directly; Cursor reads the generated `.cursor/rules/<name>.mdc` copies.
 
-**Short "what for" (SSOT):** YAML `description` on each `RULE.mdc`. Rows below are a portable copy for tools that load `AGENTS.md` only (e.g. Claude Code). When editing a description, update the YAML first, then this catalog.
+**Short "what for" (SSOT):** the Description column below — rule files carry no `description` frontmatter.
 
-**Topic map + consistency matrix** (open when editing a rule): `.cursor/rules/INDEX.md`.
+**Consistency matrix** (open when editing a rule): `documentation/DOC_RULES_INDEX.md`.
 
-### `@` imports (Claude/Codex)
+### Where to edit agent config
 
-No rule body is imported here: Cursor loads `alwaysApply: true` rules from frontmatter, so importing them would double-load. Cursor injects this file verbatim without expanding `@` lines (verified 2026-08-12) — open these paths yourself there; Claude Code inlines them.
+Edit the sources, `.claude/rules/<name>.md` and `.agents/skills/<name>/SKILL.md`; never the generated `.cursor/rules/*.mdc` or `.claude/skills/`. Pre-commit syncs them (`node scripts/sync-agent-config.mjs`); CI fails on drift.
 
-@.claude/rules/file-placement.md
-@.claude/rules/git-workflow.md
+### Catalog
 
-### Portable catalog (all `RULE.mdc`)
-
-Grouped by YAML `alwaysApply`. Include `globs` when present.
-
-#### `alwaysApply: true`
+#### Always on (no `paths:`)
 
 | Path | Description |
 |------|-------------|
-| `.cursor/rules/architecture/RULE.mdc` | Architectural patterns and structural organization standards · `alwaysApply: true` |
-| `.cursor/rules/file-placement/RULE.mdc` | CRITICAL: Before creating any new file or folder, validate placement against projectStructure.config.cjs and architecture rules. Check structure whitelist, verify allowed file patterns, and suggest correct locations if invalid. Applies when user requests file/folder creation or assistant needs to create files. · `alwaysApply: true` |
-| `.cursor/rules/code-style/RULE.mdc` | Global code style and formatting standards for all projects · `alwaysApply: true` |
-| `.cursor/rules/workflow/RULE.mdc` | Development workflow hub — code review, dev process, deployment pointers · `alwaysApply: true` |
-| `.cursor/rules/agent-behavior/RULE.mdc` | Agent decision protocol, success reporting, and protected-file consent · `alwaysApply: true` |
-| `.cursor/rules/testing/RULE.mdc` | Testing standards, patterns, and quality requirements · `alwaysApply: true` |
-| `.cursor/rules/debugging/RULE.mdc` | Debugging strategy, logging, issue analysis, and scientific method debugging · `alwaysApply: true` |
-| `.cursor/rules/security/RULE.mdc` | Security best practices and vulnerability prevention · `alwaysApply: true` |
+| `.claude/rules/architecture.md` | Architectural patterns and structural organization standards |
+| `.claude/rules/file-placement.md` | Before creating a file or folder: placement against the `projectStructure.config.cjs` whitelist, documentation placement, moves and renames |
+| `.claude/rules/code-style.md` | Global code style and formatting standards for all projects |
+| `.claude/rules/agent-behavior.md` | When to ask the owner (choice definition + stop list), success reporting, and protected-file consent |
+| `.claude/rules/testing.md` | Testing standards, patterns, and quality requirements |
+| `.claude/rules/debugging.md` | Logging, reductive strategy, and user test instructions (debugging procedure: spec-debug-runtime) |
+| `.claude/rules/security.md` | Security best practices and vulnerability prevention |
+| `.claude/rules/git-workflow.md` | Git branch models (Model A / B / C), PRs, and production promotion |
 
-#### `alwaysApply: false`
+#### Path-scoped (`paths:`)
 
 | Path | Description |
 |------|-------------|
-| `.cursor/rules/git-workflow/RULE.mdc` | Git branch models (Model A / B / C), PRs, and production promotion · `alwaysApply: false` |
-| `.cursor/rules/platform/RULE.mdc` | Windows shell rules (PowerShell + Git Bash) and local environment configuration · `alwaysApply: false` |
-| `.cursor/rules/database/RULE.mdc` | SQL migration best practices for the configured relational database (this fork: Supabase/PostgreSQL; not client queries or TanStack) · `alwaysApply: false` · `globs: ["**/migrations/**/*.sql"]` |
-| `.cursor/rules/cloud-functions/RULE.mdc` | When to use Edge Functions vs frontend, function organization, and architecture guidelines · `alwaysApply: false` · `globs: ["**/supabase/functions/**", "cloud-functions/**"]` |
-| `.cursor/rules/project-specific/RULE.mdc` | Supabase Edge Function rate limiting (Postgres rate_limits). Not a home for other hosts. · `alwaysApply: false` · `globs: ["**/supabase/functions/**/*.ts"]` |
-| `.cursor/rules/api-integration/RULE.mdc` | Principles for researching an external API, vendor, or backend before writing integration code (MCP-first, doc-freshness, POC-before-code) · `alwaysApply: false` · `globs: ["**/services/**", "**/lib/**", "**/supabase/functions/**", "cloud-functions/**"]` |
+| `.claude/rules/app-code.md` | Application source: placement, feature granularity, TypeScript, styling scope, complexity · `paths: ["src/**"]` |
+| `.claude/rules/database.md` | SQL migrations: environments, replay safety, new-table checklist, RLS policy performance (this fork: Supabase/PostgreSQL) · `paths: ["**/migrations/**/*.sql"]` |
+| `.claude/rules/cloud-functions.md` | Edge Functions: deploy model, when to use one instead of frontend logic, testing and release gate · `paths: ["**/supabase/functions/**", "cloud-functions/**"]` |
+| `.claude/rules/api-integration.md` | Before integrating an external API or vendor: MCP-first, verified shapes, POC before code · `paths: ["**/services/**", "**/lib/**", "**/supabase/functions/**", "cloud-functions/**"]` |
+
+## Where things live
+
+| Concern | SSOT |
+|---------|------|
+| The product-owner loop (stages, stops, where a lap stands) | `.agents/skills/router/references/loop-map.md` |
+| Branch model, PRs, production, commit timing | `.claude/rules/git-workflow.md` § Mode behavior table (mode: `src/config/git-workflow.json`) |
+| Semver, changelog, commit format | same table → **version source** (A/B: `.agents/skills/loop-ship/SKILL.md`; C: release-please) |
+| Architecture, code placement | `.claude/rules/architecture.md`, `.claude/rules/app-code.md`; whitelist `projectStructure.config.cjs`; layers `.dependency-cruiser.cjs` |
+| Dev task backlog / onboarding | `src/config/app-tasks.json` + `src/features/tasks/README.md` |
+| Shell rules (Windows), env vars | `documentation/DOC_WINDOWS_SHELL.md` (read before the first command in PowerShell or Git Bash) |
+| Frontend hosting (Cloudflare Workers) | `documentation/DOC_CLOUDFLARE_WORKERS.md` + `wrangler.jsonc` |
+
+Deploy functions yourself when a change requires it, and verify the deploy succeeded (`.claude/rules/cloud-functions.md`).
 
 ## Defaults
 
-- **Always read before edit.** Run `pnpm validate:structure` if creating new files in unfamiliar locations.
-- **Git workflow mode:** Read `src/config/git-workflow.json`, then apply `.cursor/rules/git-workflow/RULE.mdc` § Mode-aware branch gate. What each mode does: § Mode behavior table (Model C default; A/B selectable).
-- **Name the mechanism before code.** Before adding or copying a function, hook, component, type, file, or feature folder — including a one-line edit — read `.agents/skills/name-the-mechanism/SKILL.md` and follow it.
-- **Layer consistency before code.** Every request to change existing behavior carries an assumption about how the system works — verify it before acting (user can't see the impl). Cues: `.agents/skills/layer-consistency-check/references/workaround-shapes.md` § Request-side cues → run `.agents/skills/layer-consistency-check/SKILL.md` and stop for user choice before writing code.
-- **Plan before non-trivial work.** Anything beyond a one-line fix should start with the `plan` skill (`.agents/skills/plan/SKILL.md`).
+- **Git workflow mode:** Read `src/config/git-workflow.json`, then apply `.claude/rules/git-workflow.md` § Mode-aware branch gate. What each mode does: § Mode behavior table (Model C default; A/B selectable).
+- **Name the mechanism before code.** Before adding or copying a function, hook, component, type, file, or feature folder — including a one-line edit — read `.claude/rules/code-style.md` § Naming and follow it.
+- **Layer consistency before code.** A request to change existing behavior carries an assumption about how the system works (the user can't see the implementation): verify it before writing code (`.claude/rules/architecture.md` § Layer consistency → `.agents/skills/spec-check-layer/SKILL.md`).
+- **Work through the loop.** Any repo change runs as a lap: `router` → `loop-backlog` → `loop-refine` → `loop-plan` → `loop-build` → `loop-check` → `loop-ship` → `loop-verdict` (`.agents/skills/router/references/loop-map.md`). The size estimate sets how much plan a lap needs.
+- **Subagents read; threads write.** A subagent only reviews, verifies or researches, then reports back. It never edits files or makes product or design choices. Work that writes runs in the lap itself, or as its own lap in its own session with its own branch and PR (`loop-orchestrate`).
 - **Lean output.** Don't restate skill content — point to the file and follow it.

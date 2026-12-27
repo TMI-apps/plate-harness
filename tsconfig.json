@@ -4,10 +4,9 @@
     "rootDir": ".",
     "outDir": "build",
     "jsx": "react-jsx",
-    "baseUrl": ".",
     "moduleResolution": "node",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["./src/*"]
     }
   },
   "include": [

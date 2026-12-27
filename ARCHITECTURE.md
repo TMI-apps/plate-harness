@@ -2,7 +2,7 @@
 
 This document explains the architectural decisions and rules enforced in this harness.
 
-**SSOT:** `.cursor/rules/architecture/RULE.mdc` is the canonical source for architecture rules. This guide is the user-facing overview. Structure enforcement: `projectStructure.config.cjs` and `.dependency-cruiser.cjs`. Feature-local `README.md` policy and validation commands: `documentation/DOC_FEATURE_LOCAL_README.md`.
+**SSOT:** `.claude/rules/architecture.md` is the canonical source for architecture rules. This guide is the user-facing overview. Structure enforcement: `projectStructure.config.cjs` and `.dependency-cruiser.cjs`. Feature-local `README.md` policy and validation commands: `documentation/DOC_FEATURE_LOCAL_README.md`.
 
 ## Folder Structure
 
@@ -69,7 +69,7 @@ Pages → Components → Hooks → Services → Shared Services
 
 ### Import Patterns
 
-Use **`@/`** path aliases only — never relative parent imports (`../`). Full mapping: `.cursor/rules/architecture/RULE.mdc`.
+Use **`@/`** path aliases only — never relative parent imports (`../`). Full mapping: `.claude/rules/architecture.md`.
 
 ```typescript
 // ✅ Good
@@ -200,7 +200,7 @@ The project enforces complexity thresholds to maintain code maintainability:
 - **Statements**: ≤ 15 per function (ESLint `max-statements`)
 - **Parameters**: ≤ 3 per function (ESLint `max-params`; use an options object when more are needed)
 
-Exact thresholds live in `eslint.config.js` and `.cursor/rules/code-style/RULE.mdc` if this list drifts.
+Exact thresholds live in `eslint.config.js` and `.claude/rules/code-style.md` if this list drifts.
 
 **Refactoring Patterns Used:**
 - **Extract Method/Function**: Break long functions into smaller, focused functions
@@ -347,9 +347,11 @@ These rules are defined in `eslint.config.js` using GTS's flat config format.
 This harness supports connecting to external APIs:
 
 - **Supabase**: For authentication (configure via `.env` — see README and dev task backlog)
+- **Supabase database**: schema, RLS and the signals tables (error logs, feedback, bugs) live in `supabase/migrations/`; access model in `supabase/README.md`
+- **Error reporting**: `src/features/error-reporting/` sends browser errors to `error_logs` (see its README)
 - **Airtable**: For data storage (optional — configure via `.env`)
 
-**Researching a new external API before wiring it up?** See `.cursor/rules/api-integration/RULE.mdc` (principles) and `.agents/skills/api-integrate/SKILL.md` (MCP-first, schema→sample procedure) — these two bullets describe *what's configured*, not *how to research* a new vendor/API.
+**Researching a new external API before wiring it up?** See `.claude/rules/api-integration.md` (principles) and `.agents/skills/loop-plan/references/research-api.md` (MCP-first, schema→sample procedure) — these two bullets describe *what's configured*, not *how to research* a new vendor/API.
 
 Both services are optional. The services are initialized in `shared/services/` and can be used directly in feature services.
 
@@ -361,7 +363,7 @@ Local development includes an in-repo task backlog for coding agents and develop
 - **UI:** `/tasks` route (dev-only) via `DevTasksFab`
 - **API:** `vite-plugin-dev-tasks.ts` — `/__dev/tasks` endpoints (serve mode only)
 
-Fresh clones ship onboarding tasks (Supabase, Hosting, App vision, Airtable optional, Theme). See `src/features/tasks/README.md` and `.agents/skills/start/SKILL.md`.
+Fresh clones ship onboarding tasks (Supabase, Hosting, App vision, Interface, Airtable optional). See `src/features/tasks/README.md` and `.agents/skills/loop-backlog/SKILL.md`.
 
 ## Best Practices
 

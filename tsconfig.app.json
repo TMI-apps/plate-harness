@@ -22,12 +22,12 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "ignoreDeprecations": "6.0",
 
-    /* Path aliases (baseUrl deprecated in TS 6; keep until paths-only migration) */
-    "baseUrl": ".",
+    /* Path aliases (paths-only: TS 7 removed baseUrl). `tests/*` mirrors the Vitest alias for
+       shared test helpers (documentation/DOC_TESTING.md § Shared utilities). */
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["./src/*"],
+      "tests/*": ["./tests/*"]
     }
   },
   "include": ["src/**/*", "tests/**/*"]

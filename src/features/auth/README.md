@@ -6,7 +6,7 @@ User authentication and session management via Supabase.
 
 - Email/password login, sign-up, and password reset
 - Google OAuth sign-in (PKCE callback on `/`)
-- Anonymous sessions for unauthenticated visitors
+- A visitor without an account has no session: the app never asks for an anonymous one (anonymous-signins D1)
 - Session persistence and auth state subscription
 - Auth redirect and callback handling
 - User profile query/mutation (TanStack Query)
@@ -15,7 +15,7 @@ User authentication and session management via Supabase.
 
 | Layer | Path | Purpose |
 |-------|------|---------|
-| Hooks | `hooks/` | `useAuth`, `useAuthSession`, `useAuthRedirect`, `useAuthCallbackHandler`, `useUserProfileQuery`, `useUpdateUserProfile` |
+| Hooks | `hooks/` | `useAuth`, `useAuthSession`, `useAuthRedirect`, `useAuthCallbackHandler`, `useUserProfileQuery`, `usePasswordRecovery` (reset-password link check) |
 | Services | `services/` | `authService`, `authCallbackService`, `authErrorMessages`, `authValidation`, `userProfileService`, `authHandlerUtils` |
 | Components | `components/` | `SignInPanel`, `EmailAuthForm` |
 | Types | `types/` | `User`, `UserProfile`, `AuthContextValue`, credentials types, `authMessages` (user-facing copy SSOT) |
@@ -45,7 +45,7 @@ Returns:
 
 - `/login` – dedicated sign-in page (redirects to `/` when already authenticated)
 - `/reset-password` – password recovery from email link
-- `/` – inline sign-in when logged out; primary OAuth PKCE callback handler
+- `/` – inline sign-in when logged out; primary OAuth PKCE callback handler. supabase-js exchanges the `?code=` itself while the client initializes, so `handleCodeExchange` first checks `hasSignedInSession()` and only exchanges when there is no signed-in session
 - `/auth/callback` – legacy OAuth callback (kept for backward compatibility)
 
 ## Dependencies
@@ -60,7 +60,7 @@ Returns:
 
 ## Configuration checklist
 
-- Supabase Redirect URLs: app origin (`getAppOrigin()`), full `/reset-password` URL
+- Supabase Redirect URLs: every origin with a `/**` pattern, which matches the `<origin>/` return address and `/reset-password` (`documentation/DOC_SUPABASE_GOOGLE_OAUTH.md` § Redirect URLs in Supabase)
 - Google OAuth provider enabled in Supabase
 - Env vars: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (or `VITE_SUPABASE_ANON_KEY`)
 - Update `LEGAL_ORIGIN` in `src/config/legal.ts` when product URLs are available

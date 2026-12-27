@@ -15,6 +15,7 @@ import Box from "@mui/material/Box";
 import Alert from "@mui/material/Alert";
 import Link from "@mui/material/Link";
 import Divider from "@mui/material/Divider";
+import { compactAlertFontSize } from "@/shared/theme/uiTokens";
 
 const SUPABASE_CONFIG_MESSAGE =
   "Authentication requires Supabase configuration. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY (or VITE_SUPABASE_ANON_KEY) in your environment.";
@@ -38,7 +39,7 @@ export const SignInPanel = () => {
           sx={{
             mb: formStackSpacing.section,
             py: { xs: 0.5, sm: 1 },
-            "& .MuiAlert-message": { fontSize: { xs: "0.8rem", sm: "0.875rem" } },
+            "& .MuiAlert-message": { fontSize: compactAlertFontSize },
           }}
         >
           {SUPABASE_CONFIG_MESSAGE}
