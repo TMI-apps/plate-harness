@@ -93,15 +93,3 @@ Where PRs go: § Mode behavior table → **how work lands** (C: `main`, the Clau
 **Skill:** `.agents/skills/loop-ship/SKILL.md` (commit, push, PR, CI) — the owner's verdict is `.agents/skills/loop-verdict/SKILL.md`. Timing, landing, and CI follow-up per § Mode behavior table → **commit timing**, **how work lands**, **CI watcher**, **Stop 2 surface**.
 
 One lap = one branch (worktree under Model C); every commit on it belongs to the lap.
-
----
-
-## Related Rules
-
-**When modifying this rule, check these rules for consistency:**
-
-- `.claude/rules/workflow.md` — hub; code review and development process
-- `.claude/rules/agent-behavior.md` — protected files, success reporting (verified vs unverified)
-- `.agents/skills/loop-ship/references/modes-ab.md` — the A/B columns of § Mode behavior table
-
-**Rules that reference this rule:** `cloud-functions` (branch model for Edge deploys), `testing` (release validation gate).

@@ -15,11 +15,39 @@ describe("harness_scan", () => {
     });
     const report = JSON.parse(out);
     assert.ok(Array.isArray(report.rules));
-    assert.ok(report.rules.length >= 13);
+    assert.ok(report.rules.length >= 12);
     assert.equal(typeof report.alwaysOn.lineCount, "number");
     assert.ok(report.alwaysOn.lineCount > 0);
     assert.equal(typeof report.reachableCount, "number");
     assert.ok(report.reachableCount > 0);
+  });
+
+  test("should keep the always-on rules within the ratchet when rules change", () => {
+    const out = execFileSync("node", [SCANNER], {
+      cwd: ROOT,
+      encoding: "utf8",
+    });
+    const report = JSON.parse(out);
+    assert.ok(
+      !report.alwaysOn.overBudget,
+      `always-on rules are ${report.alwaysOn.byteCount} bytes, over the ratchet of ${report.alwaysOn.budgetBytes} ` +
+        "(documentation/jobs/harness/entry-points.yaml). Trim or path-scope the rule text; raising the ratchet is an owner decision."
+    );
+  });
+
+  test("should keep AGENTS.md and CLAUDE.md within the ratchet when they change", () => {
+    const manifest = fs.readFileSync(
+      path.join(ROOT, "documentation/jobs/harness/entry-points.yaml"),
+      "utf8"
+    );
+    const budget = Number(manifest.match(/^entry_files_budget_bytes:\s*(\d+)/m)[1]);
+    const bytes = ["AGENTS.md", "CLAUDE.md"]
+      .map((file) => fs.statSync(path.join(ROOT, file)).size)
+      .reduce((sum, size) => sum + size, 0);
+    assert.ok(
+      bytes <= budget,
+      `AGENTS.md + CLAUDE.md are ${bytes} bytes, over the ratchet of ${budget} (documentation/jobs/harness/entry-points.yaml).`
+    );
   });
 
   test("should reach skills referenced after a fenced code block", () => {

@@ -66,3 +66,13 @@ Humans: pre-commit runs `validate:structure:staged` on relevant staged files; ru
 - `documentation/DOC_CONTRIBUTING.md` — contributor workflow and git mode
 - `.claude/rules/file-placement.md` — STOP → CHECK → VALIDATE → CREATE workflow
 - `.claude/rules/architecture.md` — directory map and import direction
+
+### Tooling artifacts (build / deploy CLIs)
+
+When tooling writes local state (e.g. Wrangler → `.wrangler/`, Claude Code → `.claude/worktrees/`):
+
+1. Add the path to the tracked **`.gitignore`** (protected — ask). The validator skips untracked paths ignored by tracked `.gitignore` files; personal excludes (`.git/info/exclude`, global) don't count, so results match on every machine. Tracked files are always validated.
+2. Optional fallback for runs without git: add it to `DEFAULT_IGNORE_PATTERNS` in `scripts/project-structure-validator.js`.
+3. Whitelist any new root config file (e.g. `wrangler.jsonc`) in `projectStructure.config.cjs`.
+
+Otherwise `pnpm validate:structure` fails after the first local build. See `documentation/DOC_CLOUDFLARE_WORKERS.md`.

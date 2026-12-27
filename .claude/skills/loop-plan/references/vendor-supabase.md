@@ -29,12 +29,12 @@ Typical Supabase MCP tools relevant to schema/contract research (exact names dep
 
 If no Supabase MCP server is reachable in a given environment, fall back to:
 
-- The latest applied migration file under `supabase/migrations/` for schema (never assume table/column names from memory — see `.claude/rules/security.md` § Database Verification).
+- The latest applied migration file under `supabase/migrations/` for schema (never assume table/column names from memory — see `.claude/rules/security.md` § Database verification).
 - `supabase gen types typescript --local` for a current TypeScript contract.
 - `.claude/rules/database.md` for the exact CLI commands this fork uses.
 
 ## Related
 
 - `.claude/rules/database.md` — migration/CLI commands for this fork's Postgres/Supabase backend
-- `.claude/rules/security.md` § Database Verification — MCP-first, migration-file fallback
+- `.claude/rules/security.md` § Database verification — MCP-first, migration-file fallback
 - `.claude/rules/cloud-functions.md` — Supabase Edge Functions deploy model

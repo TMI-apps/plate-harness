@@ -11,7 +11,7 @@ Fixing at the wrong level wastes work: a complex function may need a design chan
 | 1 Design | Does this code or feature need to exist, in this layer, with this scope? | 1A delete · 1B replace with a library or built-in · 1C simplify scope (drop unused edge cases, split responsibilities, move to the right layer) · 1D keep |
 | 2 Approach | Are the algorithm, data structure, control flow and abstractions right? | 2A different algorithm · 2B different data structure · 2C remove abstractions · 2D keep |
 | 3 Efficiency | Renders, data fetching, memory and cleanup, bundle | 3A memoize or cache · 3B fix the fetching pattern · 3C fix cleanup · 3D bundle (split, defer) · 3E keep |
-| 4 Complexity | Structure against the thresholds in `code-style` rule § Complexity (SSOT `eslint.config.js`; run `pnpm lint`) | 4A extract · 4B simplify conditionals · 4C reduce coupling · 4D parameter object · 4E accept |
+| 4 Complexity | Structure against the thresholds in `app-code` rule § Complexity (SSOT `eslint.config.js`; run `pnpm lint`) | 4A extract · 4B simplify conditionals · 4C reduce coupling · 4D parameter object · 4E accept |
 
 - A level 1 fix makes the lower levels irrelevant; a level 2 rewrite replaces level 4. Independent options combine (3A + 4B).
 - Order several hotspots by level first, then by churn (`git log --since="30 days ago" --name-only --pretty=format: | sort | uniq -c | sort -rn | head -20`) and by how many files import the code. Rough cut-offs: more than 10 commits a month is high churn, more than 5 importing files means a wide blast radius, and a file that imports 10 or more things is doing too much.
@@ -61,4 +61,4 @@ Signs the code already has too much indirection, where the fix is 2C and not mor
 | Replace (1B), rewrite (2A–2C), refactor (4A–4D) | Tests that pin the current behavior, colocated (`testing` rule § What to test and how) | The same tests pass; for a refactor, the metrics meet the thresholds |
 | Optimize (3A–3D) | Behavior tests plus a baseline: render count, query count and time, or bundle size | The same measurement, improved |
 
-After any of them: `pnpm lint`, `pnpm type-check`, and for moved or extracted code `pnpm validate:structure` and `pnpm arch:check`. Extracted code follows `architecture` rule § Code placement and `architecture` rule § Folder structure; a new folder needs the whitelist in `projectStructure.config.cjs` (protected — ask first). Committing is `loop-ship`'s job, never done from here.
+After any of them: `pnpm lint`, `pnpm type-check`, and for moved or extracted code `pnpm validate:structure` and `pnpm arch:check`. Extracted code follows `app-code` rule § Code placement and `architecture` rule § Folder structure; a new folder needs the whitelist in `projectStructure.config.cjs` (protected — ask first). Committing is `loop-ship`'s job, never done from here.

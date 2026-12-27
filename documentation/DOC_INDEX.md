@@ -39,7 +39,6 @@ Central navigation for plate-harness documentation. For authoritative rules and 
 | Git workflow mode selector | `src/config/git-workflow.json` + `src/config/git-workflow.README.md` |
 | Protected files, agent behaviors | `.claude/rules/agent-behavior.md` |
 | PowerShell / local environment | `documentation/DOC_WINDOWS_SHELL.md` |
-| Code review, development process (hub) | `.claude/rules/workflow.md` |
 | Architecture patterns | `.claude/rules/architecture.md` |
 | Project structure | `projectStructure.config.cjs` |
 | Dependency rules | `.dependency-cruiser.cjs` |

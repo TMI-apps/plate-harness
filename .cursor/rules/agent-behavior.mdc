@@ -72,8 +72,6 @@ Say what was verified (commands run, behavior observed) and what was not; never 
 **CI/CD:**
 - `.github/workflows/**`
 
-**Pre-commit (local):** Staged-path light path and tiered tests — SSOT [`scripts/change-classify.cjs`](../../scripts/change-classify.cjs), executor [`scripts/test-staged.cjs`](../../scripts/test-staged.cjs), hook [`.husky/pre-commit`](../../.husky/pre-commit). Skips tests, `type-check`, and staged structure/arch on light path; docs-only commits still run `validate:docs`. Full matrix: `documentation/DOC_AGENT_WORKFLOW_LAYERS.md` § Local git. **Merge gate:** CI `test` job — local related green ≠ merge-safe.
-
 ### Exception: mechanism-rename references
 
 When `.claude/rules/code-style.md` § Naming requires a rename or extraction, updating references to the old name in `.claude/rules/**`, `.agents/skills/**`, and `AGENTS.md` in that same change does not need a separate approval. Any other edit to those files still stops for approval. This exception does not allow weakening an unrelated rule.
@@ -87,18 +85,3 @@ When `.claude/rules/code-style.md` § Naming requires a rename or extraction, up
 3. **Never assume consent**, for any protected file: not when the fix seems obvious, and not inside the autonomous loop stages.
 
 **Reductive strategy:** See `.claude/rules/debugging.md` § Reductive Strategy.
-
----
-
-## Related Rules
-
-**When modifying this rule, check these rules for consistency:**
-
-- `.claude/rules/git-workflow.md` — branch protection and when edits are allowed
-- `.claude/rules/workflow.md` — development process hub
-- `.claude/rules/debugging.md` — reductive strategy for bugs and features
-
-**Rules and skills that reference this rule:**
-
-- `.claude/rules/architecture.md` — decision questioning and performance-cost asks
-- `loop-build`, `loop-ship`, `loop-verdict` and the `meta-*` skills — protected-file gates and owner asks

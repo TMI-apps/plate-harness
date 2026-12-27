@@ -5,6 +5,7 @@
   "files": [
     "agent-behavior.mdc",
     "api-integration.mdc",
+    "app-code.mdc",
     "architecture.mdc",
     "cloud-functions.mdc",
     "code-style.mdc",
@@ -12,9 +13,7 @@
     "debugging.mdc",
     "file-placement.mdc",
     "git-workflow.mdc",
-    "project-specific.mdc",
     "security.mdc",
-    "testing.mdc",
-    "workflow.mdc"
+    "testing.mdc"
   ]
 }

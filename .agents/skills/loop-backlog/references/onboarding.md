@@ -212,7 +212,7 @@ The agent's playbook (build settings, troubleshooting) is the **Agent one-shot b
 
 **App vision (task #3):** done in § App vision & goals gate; archive the task once the status is **`ACTIVE`**.
 
-**Interface (task #4):** every visible surface is template placeholder, so a fork never ships it unreviewed. Set the app name from the vision in the tab title and top bar, show the owner the home page and top bar and ask keep or change for each, and remove the harness overview card (paths in the task). Then the design tokens (MUI theme `src/shared/theme/defaultTheme.ts` and `uiTokens.ts`; `.claude/rules/code-style.md` § Styling scope), or skip if defaults suffice; offer a starting point from the vision (who the users are, the feel they described) rather than asking the owner to pick colors cold.
+**Interface (task #4):** every visible surface is template placeholder, so a fork never ships it unreviewed. Set the app name from the vision in the tab title and top bar, show the owner the home page and top bar and ask keep or change for each, and remove the harness overview card (paths in the task). Then the design tokens (MUI theme `src/shared/theme/defaultTheme.ts` and `uiTokens.ts`; `.claude/rules/app-code.md` § Styling scope), or skip if defaults suffice; offer a starting point from the vision (who the users are, the feel they described) rather than asking the owner to pick colors cold.
 
 **App identity assets (part of task #4, after the tokens and after hosting, so the origin is known).** The template ships a placeholder icon and no share-preview tags; a fork must not ship either.
 

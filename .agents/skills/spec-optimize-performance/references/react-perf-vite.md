@@ -2,7 +2,7 @@
 
 Read by [`spec-optimize-performance`](../SKILL.md) § Steps 4 for stack-native fixes. The rule files live in [`../rules/`](../rules/): find the symptom in the index and read only the matching files, then apply them with repo conventions (`@/` imports, feature layers, TanStack query keys).
 
-**Server state:** TanStack Query — `documentation/DOC_TANSTACK_QUERY.md` and `architecture` rule § Plain optimistic + server-canonical response. SWR and Next.js patterns do not apply to this repo. **Human overview:** `documentation/DOC_REACT_PERF.md`.
+**Server state:** TanStack Query — `documentation/DOC_TANSTACK_QUERY.md` and `app-code` rule § Plain optimistic + server-canonical response. SWR and Next.js patterns do not apply to this repo. **Human overview:** `documentation/DOC_REACT_PERF.md`.
 
 ## Rule index (by priority)
 
