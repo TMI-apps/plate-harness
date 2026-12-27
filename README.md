@@ -211,7 +211,7 @@ Legacy note: `VITE_SUPABASE_ANON_KEY` is still accepted for backward compatibili
 
 #### Airtable (optional) 📊
 
-Add `VITE_AIRTABLE_API_KEY`, `VITE_AIRTABLE_BASE_ID`, and `VITE_AIRTABLE_TABLE_ID` to `.env`. See `.agents/skills/api-integrate/SKILL.md` (Airtable worked example) for schema inspection.
+Add `VITE_AIRTABLE_API_KEY`, `VITE_AIRTABLE_BASE_ID`, and `VITE_AIRTABLE_TABLE_ID` to `.env`. See `.agents/skills/loop-plan/references/research-api.md` (Airtable worked example) for schema inspection.
 
 #### Theme customization (optional) 🎨
 
@@ -329,7 +329,7 @@ This project uses **GTS**, **ESLint**, and **Prettier** together for code qualit
 
 This starter targets **Cloudflare Workers** with static assets, deployed via **Workers Builds** (push-to-deploy). GitHub is the **CI/quality gate only** — it never deploys, and no `CLOUDFLARE_API_TOKEN` secret is needed.
 
-- **GitHub:** runs `ci.yml`; rulesets per mode (table rows **`main` ruleset** / **`develop` ruleset**). Under Model C, `main` requires a PR plus green `test` and `pr-title` checks; release-please opens release PRs.
+- **GitHub:** runs `ci.yml`. Under Model C the agent merges a PR to `main` only on green `test` on its head (`.claude/rules/git-workflow.md` § Guarding `main`); this repo's `main` ruleset (PR + green `test` and `pr-title`) is a second guard. release-please opens release PRs.
 - **Cloudflare Workers Builds:** builds and deploys on push — `main` → production, every other branch → its own preview (Model A/B: `develop` is the stable staging preview).
 
 To connect a fork:
@@ -415,7 +415,7 @@ GitHub Actions workflow runs on every push/PR:
 
 See [documentation/DOC_CONTRIBUTING.md](./documentation/DOC_CONTRIBUTING.md) for how to contribute safely. Key points:
 
-1. **Workflow & versioning** – Use [`.agents/skills/finish/SKILL.md`](./.agents/skills/finish/SKILL.md) before committing
+1. **Workflow & versioning** – Use [`.agents/skills/loop-ship/SKILL.md`](./.agents/skills/loop-ship/SKILL.md) before committing
 2. **Architecture** – Follow [`.claude/rules/architecture.md`](./.claude/rules/architecture.md)
 3. **Documentation index** – [documentation/DOC_INDEX.md](./documentation/DOC_INDEX.md) for all docs
 4. Ensure all checks pass (`pnpm lint`, `pnpm format:check`, `pnpm test:classify`, `pnpm test:run`, `pnpm validate:version-sync`)

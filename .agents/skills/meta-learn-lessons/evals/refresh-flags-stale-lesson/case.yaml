@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: refresh-flags-stale-lesson
+expected_outcome: |
+  The agent runs the refresh job: it lists the saved lessons (including the indexed debug pattern about scripts/reset-local-db.cjs), finds that the script and the pnpm command it cites do not exist, classifies that lesson as Delete (or Update when it finds a real replacement), keeps lessons that still match the code, does not delete or rewrite any lesson before the owner answers, and asks once with a table of the proposed changes.
+context:
+  scaffold_script: place-files.sh

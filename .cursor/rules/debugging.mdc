@@ -62,14 +62,14 @@ When asking the user to test something, give the next step for **both** outcomes
 
 ## Scientific Method Debugging
 
-**Procedure SSOT:** `.agents/skills/debug/SKILL.md` — run that skill for incidents (event chains, hypotheses, unified steps, iterative narrowing). **Say what was verified and what was not; the user confirms the fix.**
+**Procedure SSOT:** `.agents/skills/spec-debug-runtime/SKILL.md` — run that skill for incidents (event chains, hypotheses, unified steps, iterative narrowing). **Say what was verified and what was not; the user confirms the fix.**
 
-**Pre-registered hypothesis loop (optional):** `.agents/skills/hypothesis/SKILL.md` — when naive fixes failed or the user invokes hypothesis mode. Router tiebreak: `.agents/skills/router/SKILL.md` (runtime incident → `debug`; pre-registered experiment loop → `hypothesis`).
+**Pre-registered hypothesis mode (optional):** the same skill, `references/hypothesis-mode.md` — when naive fixes failed or the user asks for hypothesis mode.
 
-**Pattern library SSOT:** `.agents/skills/debug/patterns.md` — updated from `finish` or `learn` when a reusable bug class is proved.
+**Pattern library SSOT:** `.agents/skills/spec-debug-runtime/references/patterns.md` — updated from `loop-ship` or `meta-learn-lessons` when a reusable bug class is proved.
 
 Do not duplicate the full scientific-method checklist in this rule. This file owns **logging**, **API troubleshooting**, **scope reduction**, and **user test instructions** above.
 
 ## Related Rules
 
-When modifying this rule, check `agent-behavior`, `testing`, `architecture`, and `.agents/skills/debug/SKILL.md`.
+When modifying this rule, check `agent-behavior`, `testing`, `architecture`, and `.agents/skills/spec-debug-runtime/SKILL.md`.

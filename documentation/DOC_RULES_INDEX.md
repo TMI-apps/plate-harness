@@ -19,7 +19,7 @@ Quick reference guide to all rules and their relationships.
 ---
 
 ### Architecture (`.claude/rules/architecture.md`)
-- **Proactive design checks:** pattern risk (`pattern-review`), don't reinvent the wheel, performance cost risk, layer consistency (workaround guard; naming via `name-the-mechanism`)
+- **Proactive design checks:** pattern risk (`loop-plan` precedent review), don't reinvent the wheel (`spec-reuse-package`), performance cost risk, layer consistency (workaround guard, `spec-check-layer`)
 - **Code placement**, edge-case placement, import direction
 - **Folder structure** and **path aliases** (SSOT: `@/*` → `src/*` only)
 - **Feature granularity / bounded context** (budgets in `featureBudgets.config.cjs`, cross-feature imports)
@@ -67,9 +67,9 @@ Quick reference guide to all rules and their relationships.
 - **Branch and release strategy** (SSOT: § Mode behavior table — Model C default, A/B selectable; config: `src/config/git-workflow.json`)
 - Branch protection, PR standards (Model A), merge diagnostics
 - Production per mode (C: user merges the PR; A/B: **Promote to production** workflow)
-- Commit/push flow pointers (`finish` / `push` skills for semver/changelog SSOT)
+- Commit/push flow pointers (`loop-ship` skill for semver/changelog SSOT)
 
-**Related to:** workflow hub, agent-behavior, platform
+**Related to:** workflow hub, agent-behavior, `documentation/DOC_WINDOWS_SHELL.md`
 
 ---
 
@@ -83,7 +83,7 @@ Quick reference guide to all rules and their relationships.
 
 ---
 
-### Platform (`.agents/skills/platform/SKILL.md`)
+### Platform (`documentation/DOC_WINDOWS_SHELL.md`)
 - **PowerShell/Select-Object piping rules** (prevents IDE crashes)
 - Windows command rules, `$LASTEXITCODE` handling
 - Environment variable catalog (`VITE_*`, Supabase, Edge secrets)
@@ -119,7 +119,7 @@ Quick reference guide to all rules and their relationships.
 - Doc-freshness (don't trust cached/stale docs)
 - Cite doc URL(s) or MCP tool(s) actually used
 - POC-before-code for new/unfamiliar vendors
-- Pointer to `.agents/skills/api-integrate/SKILL.md` for the full procedure (MCP fallback decision tree, schema→sample discipline, vendor worked examples)
+- Pointer to `.agents/skills/loop-plan/references/research-api.md` for the full procedure (MCP fallback decision tree, schema→sample discipline, vendor worked examples)
 - Absorbs the former `.claude/rules/workflow.md` § Documentation Lookup
 
 **Related to:** workflow, security, database, cloud-functions, project-specific
@@ -128,7 +128,7 @@ Quick reference guide to all rules and their relationships.
 
 ### Debugging (`.claude/rules/debugging.md`)
 - Debugging strategies and logging practices
-- Pointers to `debug` and `hypothesis` skills for scientific-method procedure
+- Pointer to the `spec-debug-runtime` skill for the scientific-method and hypothesis procedures
 - Reductive strategy for bugs and new features
 
 **Related to:** workflow, testing, architecture
@@ -166,10 +166,9 @@ When modifying a rule, check these related rules:
 | `architecture` | code-style, testing, security, workflow, cloud-functions, database |
 | `testing` | code-style, architecture, workflow, debugging |
 | `security` | architecture, code-style, workflow, cloud-functions, database, project-specific, api-integration |
-| `workflow` | All rules (hub), git-workflow, agent-behavior, platform, api-integration |
-| `git-workflow` | workflow, agent-behavior, platform, cloud-functions, testing |
-| `agent-behavior` | workflow, git-workflow, debugging, finish skill |
-| `platform` | workflow, git-workflow, security |
+| `workflow` | All rules (hub), git-workflow, agent-behavior, api-integration |
+| `git-workflow` | workflow, agent-behavior, cloud-functions, testing |
+| `agent-behavior` | workflow, git-workflow, debugging, `loop-ship` skill |
 | `cloud-functions` | architecture, workflow, security, project-specific |
 | `database` | security, workflow, architecture |
 | `api-integration` | workflow, security, database, cloud-functions, project-specific |

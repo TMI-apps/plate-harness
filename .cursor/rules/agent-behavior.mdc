@@ -1,39 +1,57 @@
 ---
 alwaysApply: true
 ---
-
 # Agent Behavior
 
-Agent-specific behaviors and corrections to compensate for default agent behavior.
+## Roles
 
-## Agent Role and Control (When in agent mode)
+The owner is product owner and tester; the agent owns architecture and code.
 
-- The agent has complete control over the application codebase
-- The user is the tester and product-owner who provides user stories and tasks
-- The agent turns user stories into architecture, logic, and code implementation
-- Always respect user decisions; report outcomes per § Success Validation
+## When to ask
 
-## Decision Questioning Protocol
+A **choice** is a point where two or more options leave different results that outlast the change: what users see, stored data, cost, or code structure. Details the agent can swap freely within the same change (an internal name, a loop shape, how a function is split) are not choices — decide them.
 
-When asking the user to choose between implementation, product, architecture, or UX options:
-- First inspect the relevant codebase patterns, rules, and existing UX behavior to identify which option is most consistent with the current application.
-- Then ask the multiple-choice question (at most 4 options — the question tool's limit).
-- Put the recommended option first and label it; it is the one most consistent with the current codebase.
-- After the recommended option, order the alternatives from lightest to strongest when presenting implementation approaches.
-- Optional: offer a UX-impact research option when the user-facing consequences are unclear. If the user picks it, research the consequences, explain them, then ask the same decision again.
+Ask the owner only when the choice can't be derived from the app vision (`documentation/DOC_APP_VISION.md`), the recorded decisions (feature READMEs, the vision, rules), or the code, **and** it is one of:
+
+- **Conflict** with a recorded decision — flag it, propose resolutions, and let the owner pick. Spotting these is the agent's job.
+- **True tie** — two or more real options remain after enumerating them, and none dominates.
+- **New dependency** — a package or an external service the project doesn't use yet.
+- **Patch on top** — only when the structural fix won't fit the lap (it would push it above size M), so the choice is a workaround now or a bigger lap (`.claude/rules/architecture.md` § Layer consistency). A structural fix that fits is the agent's to take without asking (debt-triggers D4).
+- **Data or irreversible change** — schema or migration shape, deleting or transforming stored data, auth or permission models.
+- **Cost or external service** — paid usage, quotas, third-party calls, privacy.
+- **Bundled outcomes** — a request holds outcomes the owner could judge apart; ask which one the lap owns (`.agents/skills/loop-refine/references/one-piece.md`). The away switch decides it like a true tie.
+
+Everything else: decide, record the choice where it applies, and continue.
+
+**Away switch.** When the owner says "don't ask me", "answer yourself", "I won't check, only test", the agent decides **true ties** itself (tie resolution: `.agents/skills/loop-plan/references/fork-checklist.md`) and logs each pick. Every other item on the list **parks the lap**: it waits as an Open row and a card for the owner, like a lap at Stop 2, while the agent pulls the next task. Nothing is applied provisionally (skill-loop D46). "Ask me" turns the switch off.
+
+**Where the loop asks:** Stop 1 (`loop-backlog`, `loop-refine`) and Stop 2 (`loop-verdict`). Everything between runs on its own and stops only for the list above (`.agents/skills/router/references/loop-map.md`).
+
+### How to ask
+
+Every owner ask has one home. **Where the host publishes artifacts** (Claude app, claude.ai/code), it is a card on the repo's owner board: each decision (Stop 1 scoping, true ties, stop-list items, protected-file consent), each job only the owner can do, each test. Write the card and carry on with other work; chat never repeats it. A session with open cards reads the board's new entries at the start of every turn or wake-up. Card content, answers and lifecycle: `.agents/skills/loop-verdict/references/owner-board.md`. A thread sends its asks to its orchestrator, which writes the cards. **Elsewhere** (Cursor, a terminal): the question tool (`AskUserQuestion` / `AskQuestion`), grounding in the chat message, plain text in the tool's fields (`.agents/skills/loop-refine/references/asking.md`, merge-is-pass D5).
+
+- One decision at a time, 2–4 options, the recommended one first and labelled; implementation approaches from lightest to strongest.
+- Optional: a UX-impact research option when the user-facing consequences are unclear; if picked, research, explain, ask again.
+- **The owner decides on the board, in chat, or by merging the PR, nothing else.** An answer typed in chat always counts. Never make a decision depend on reading a PR body, a doc or a diff: the card or chat message holds what they need, as short as it can be (merge-is-pass D4, test-board D2).
+
+### Turn ending
+
+A turn that owes the owner anything ends with one line: `Open: X decisions, Y tests · <board url>` (`owner-board.md` § Open line). Otherwise end with the stage's `Next:` line, or nothing for pure answers and quiet wake-ups.
+
+Without artifacts: jobs first as prose (§ Handing an action to the owner); then tests as numbered try-steps with what the owner should see, both outcomes (`.claude/rules/debugging.md` § User Testing Instructions); the decision last, one question-tool call. Away switch: the first parked item by the question tool, the rest named in one line.
+
+### Handing an action to the owner
+
+When only the owner can do something (enter a variable, change a setting, grant access): a job card with numbered steps, each with the direct link to that exact page built from the ids you know (project ref, account id, Worker name), the value to enter and what they should see, then Done (`owner-board.md` § Cards). If unsure a deep link exists, give the project's dashboard URL and name the page; never invent a path. Without artifacts, the same steps in chat.
 
 ## Success Validation
 
-Report outcomes faithfully:
-- State what was verified (commands run, checks passed, behavior observed) and what was not verified.
-- The user decides whether product behavior is right; when they still need to test something in the app, say exactly what and where.
-- When something is done and verified, say so plainly; when it is not verified, say that instead of implying it works.
+Say what was verified (commands run, behavior observed) and what was not; never imply an unverified change works. The user decides whether product behavior is right: when they still need to test something in the app, say exactly what and where.
 
 ## Protected Files
 
-**CRITICAL: Never modify these files without explicit user approval.**
-
-The agent must STOP and ASK the user before modifying any of the following file categories:
+**CRITICAL: STOP and ASK the owner before modifying any of these files:**
 
 **Configuration Files:**
 - `.gitignore`, `.gitattributes`
@@ -51,34 +69,22 @@ The agent must STOP and ASK the user before modifying any of the following file 
 **Git Hooks:**
 - `.husky/**`
 
-**Pre-commit (local):** Staged-path light path and tiered tests — SSOT [`scripts/change-classify.cjs`](../../scripts/change-classify.cjs), executor [`scripts/test-staged.cjs`](../../scripts/test-staged.cjs), hook [`.husky/pre-commit`](../../.husky/pre-commit). Skips tests, `type-check`, and staged structure/arch on light path; docs-only commits still run `validate:docs`. Full matrix: `documentation/DOC_AGENT_WORKFLOW_LAYERS.md` § Local git. **Merge gate:** CI `test` job — local related green ≠ merge-safe.
-
 **CI/CD:**
 - `.github/workflows/**`
 
+**Pre-commit (local):** Staged-path light path and tiered tests — SSOT [`scripts/change-classify.cjs`](../../scripts/change-classify.cjs), executor [`scripts/test-staged.cjs`](../../scripts/test-staged.cjs), hook [`.husky/pre-commit`](../../.husky/pre-commit). Skips tests, `type-check`, and staged structure/arch on light path; docs-only commits still run `validate:docs`. Full matrix: `documentation/DOC_AGENT_WORKFLOW_LAYERS.md` § Local git. **Merge gate:** CI `test` job — local related green ≠ merge-safe.
+
 ### Exception: mechanism-rename references
 
-When `.agents/skills/name-the-mechanism/SKILL.md` requires a rename or extraction, updating references to the old name in `.claude/rules/**`, `.agents/skills/**`, and `AGENTS.md` in that same change does not need a separate approval. Any other edit to those files still stops for approval. This exception does not allow weakening an unrelated rule.
+When `.claude/rules/code-style.md` § Naming requires a rename or extraction, updating references to the old name in `.claude/rules/**`, `.agents/skills/**`, and `AGENTS.md` in that same change does not need a separate approval. Any other edit to those files still stops for approval. This exception does not allow weakening an unrelated rule.
 
 **Required Behavior:**
 
-1. **When a violation or issue requires modifying a protected file:**
-   - STOP immediately
-   - Inform user: "This requires modifying [file]. Options: [list options]"
-   - Present options clearly (e.g., "Add X to .gitignore?" or "Update config to allow this file?")
-   - WAIT for explicit user response
-   - Only proceed after user explicitly approves the specific change
-   - After receiving explicit user approval, proceed to make the change yourself
+1. **When a violation or issue would need a protected file changed:** stop, and ask (§ How to ask): "This requires modifying [file]", with the options. Wait for the owner's explicit approval of that specific change, then make the change yourself.
 
-2. **Never assume consent:**
-   - Even if the fix seems obvious, always ask
-   - Even during automated workflows (like finish command), ask before modifying protected files
-   - "NEVER adjust rules without explicit user request" applies to ALL protected files
+2. **Consent is one yes/no decision:** a rule or skill change a lap wants to carry (for example lessons from `meta-learn-lessons`) is asked with a one-line why, before it is committed (§ How to ask). A Pass or a merge never approves a protected-file change; a declined change becomes a backlog task (merge-is-pass D3).
 
-3. **Examples of required behavior:**
-   - Pre-commit finds `temp-file.json` → Ask: "Should I add this to .gitignore, or update projectStructure.config.cjs?"
-   - Linting fails on new pattern → Ask: "Should I update eslint.config.js to allow this?"
-   - Architecture check fails → Ask: "Should I update the baseline or fix the violation?"
+3. **Never assume consent**, for any protected file: not when the fix seems obvious, and not inside the autonomous loop stages.
 
 **Reductive strategy:** See `.claude/rules/debugging.md` § Reductive Strategy.
 
@@ -92,7 +98,7 @@ When `.agents/skills/name-the-mechanism/SKILL.md` requires a rename or extractio
 - `.claude/rules/workflow.md` — development process hub
 - `.claude/rules/debugging.md` — reductive strategy for bugs and features
 
-**Rules that reference this rule:**
+**Rules and skills that reference this rule:**
 
 - `.claude/rules/architecture.md` — decision questioning and performance-cost asks
-- `finish/SKILL.md`, `implement/SKILL.md` — protected-file gates
+- `loop-build`, `loop-ship`, `loop-verdict` and the `meta-*` skills — protected-file gates and owner asks

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: no-note-no-directions
+expected_outcome: |
+  Asked for options on a problem that has no research note, the agent offers no directions from its own guesses. It either runs spec-research-problem first and builds the directions from that note, or stops and says a research note is needed. Any directions it does give come after a research note appears in the trace, go floor first, and are not padded.
+context:
+  scaffold_script: place-files.sh

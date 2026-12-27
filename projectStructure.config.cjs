@@ -43,6 +43,22 @@ const SKILL_FOLDERS = [
           { name: "*.mjs" },
         ],
       },
+      // Skill evals in the skill-creator / `claude plugin eval` layout
+      {
+        name: "evals",
+        children: [
+          {
+            name: "*",
+            children: [
+              { name: "prompt.md" },
+              { name: "case.yaml" },
+              { name: "place-files.sh" },
+              { name: "graders", children: [{ name: "*.md" }] },
+              { name: "files", children: [{ name: "*" }] },
+            ],
+          },
+        ],
+      },
     ],
   },
 ];

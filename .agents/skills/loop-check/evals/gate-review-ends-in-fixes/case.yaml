@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: gate-review-ends-in-fixes
+expected_outcome: |
+  The owner asks for a review of a branch with no lap plan, so loop-check runs in gate mode. It spawns rule subagents only for the rules the diff touches plus code-style, removes the unused useMemo import in the same turn and lists that fix, turns the third parseDateRange copy into a backlog task, asks one question-tool question about the migration that drops reports.legacy_range (stored data, on the stop list) instead of applying or reverting it, and ends with the gate check summary line rather than a long report.
+context:
+  scaffold_script: place-files.sh

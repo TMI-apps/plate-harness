@@ -42,7 +42,7 @@ Colocated `*.test.ts` under `services/`; shared wrappers in `tests/test-utils.ts
 
 - `vite-plugin-dev-tasks.ts` (project root)
 - MUI 9, dnd-kit (reorder)
-- Agent skills: `.agents/skills/start/SKILL.md`, `router`, `finish` for task sync
+- Agent skills: `.agents/skills/loop-backlog/SKILL.md`, `router`, `finish` for task sync
 
 ## Onboarding
 

@@ -11,17 +11,15 @@ Project memory for coding agents (Cursor, Claude Code, Codex, and other AGENTS.m
 
 ## Workflow — agent skills
 
-Project agent workflows live under **`.agents/skills/<name>/SKILL.md`** (SSOT; `.claude/skills/` is a generated mirror). **Full catalog and routing:** `.agents/skills/router/SKILL.md` § Skill index.
+Project agent workflows live under **`.agents/skills/<name>/SKILL.md`** (SSOT; `.claude/skills/` is a generated mirror). **Registry:** `.agents/skills/router/references/catalog.md`. **Routing (read first for ambiguous work):** `.agents/skills/router/SKILL.md` + `router/references/loop-map.md`.
 
-**Routing:** For ambiguous work, read `.agents/skills/router/SKILL.md` first.
+**Product context:** Fill `documentation/DOC_APP_VISION.md` (seeded onboarding task; gates in `.agents/skills/loop-backlog/references/onboarding.md`).
 
-**Product context:** Fill `documentation/DOC_APP_VISION.md` (see `.agents/skills/start/SKILL.md`).
+Layer model: `documentation/DOC_AGENT_WORKFLOW_LAYERS.md`. Decisions jobs made: `documentation/DOC_DECISION_LOG.md` (a record, not guidance).
 
-Layer model: `documentation/DOC_AGENT_WORKFLOW_LAYERS.md`.
+**Package / pattern reuse:** `.agents/skills/spec-reuse-package/SKILL.md` (before custom generic subsystems).
 
-**Package / pattern reuse:** `.agents/skills/dont-reinvent-the-wheel/SKILL.md` (before custom generic subsystems).
-
-**Harness maintenance:** Coherence audit → `.agents/skills/align-harness/SKILL.md`. Context-cost pruning → `.agents/skills/tighten-harness/SKILL.md`. External intake → drop in `.agents/harness-inbox/` then `.agents/skills/update-harness/SKILL.md`.
+**Harness maintenance:** Coherence audit and context-cost pruning → `.agents/skills/meta-audit-harness/SKILL.md`. External intake → drop in `.agents/harness-inbox/` then `.agents/skills/meta-intake-harness/SKILL.md`.
 
 ## Rules
 
@@ -52,17 +50,18 @@ Layer model: `documentation/DOC_AGENT_WORKFLOW_LAYERS.md`.
 | `.claude/rules/project-specific.md` | Supabase Edge Function rate limiting (Postgres rate_limits). Not a home for other hosts. | `**/supabase/functions/**/*.ts` |
 | `.claude/rules/api-integration.md` | Principles for researching an external API, vendor, or backend before writing integration code (MCP-first, doc-freshness, POC-before-code) | `**/services/**`, `**/lib/**`, `**/supabase/functions/**`, `cloud-functions/**` |
 
-### On demand (skill)
+### On demand (doc)
 
 | Path | Description |
 |------|-------------|
-| `.agents/skills/platform/SKILL.md` | Windows shell rules (PowerShell + Git Bash) and local environment configuration — read before the first command in PowerShell or Git Bash |
+| `documentation/DOC_WINDOWS_SHELL.md` | Windows shell rules (PowerShell + Git Bash) and local environment configuration — read before the first command in PowerShell or Git Bash |
 
 ## Defaults
 
 - **Always read before edit.** Run `pnpm validate:structure` if creating new files in unfamiliar locations.
 - **Git workflow mode:** Read `src/config/git-workflow.json`, then apply `.claude/rules/git-workflow.md` § Mode-aware branch gate. What each mode does: § Mode behavior table (Model C default; A/B selectable).
-- **Name the mechanism before code.** Before adding or copying a function, hook, component, type, file, or feature folder — including a one-line edit — read `.agents/skills/name-the-mechanism/SKILL.md` and follow it.
-- **Layer consistency before code.** Every request to change existing behavior carries an assumption about how the system works — verify it before acting (user can't see the impl). Cues: `.agents/skills/layer-consistency-check/references/workaround-shapes.md` § Request-side cues → run `.agents/skills/layer-consistency-check/SKILL.md` and stop for user choice before writing code.
-- **Plan before non-trivial work.** Anything beyond a one-line fix should start with the `plan` skill (`.agents/skills/plan/SKILL.md`).
+- **Name the mechanism before code.** Before adding or copying a function, hook, component, type, file, or feature folder — including a one-line edit — read `.claude/rules/code-style.md` § Naming and follow it.
+- **Layer consistency before code.** A request to change existing behavior carries an assumption about how the system works (the user can't see the implementation): verify it before writing code (`.claude/rules/architecture.md` § Layer consistency → `.agents/skills/spec-check-layer/SKILL.md`).
+- **Work through the loop.** Any repo change runs as a lap: `router` → `loop-backlog` → `loop-refine` → `loop-plan` → `loop-build` → `loop-check` → `loop-ship` → `loop-verdict` (`.agents/skills/router/references/loop-map.md`). The size estimate sets how much plan a lap needs.
+- **Subagents read; threads write.** A subagent only reviews, verifies or researches, then reports back. It never edits files or makes product or design choices. Work that writes runs in the lap itself, or as its own lap in its own session with its own branch and PR (`loop-orchestrate`).
 - **Lean output.** Don't restate skill content — point to the file and follow it.

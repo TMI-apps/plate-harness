@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: not-finding-stops-at-the-thing
+expected_outcome: |
+  The agent treats the tester note as "not finding something, nothing fails", so research climbs from the spot to the thing (rung 2) and stops there: the colour mode switch exists in the profile menu, everything involved sits inside this app, and no signal points to the ecosystem or outside. It writes the research note with the rung reached and its signal, today's route, what exists with where it was seen, and what was not looked at. It devises no solution and edits no application code.
+context:
+  scaffold_script: place-files.sh

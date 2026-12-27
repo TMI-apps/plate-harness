@@ -22,7 +22,7 @@ Every file and folder must be allowed by the whitelist in `projectStructure.conf
 ## Documentation placement
 
 - **Feature docs:** `src/features/<feature>/README.md` is required and must be staged with that feature's code changes (`pnpm validate:feature-docs:staged`; contract: `documentation/DOC_FEATURE_LOCAL_README.md`). `src/features/<feature>/docs/*.md` only with explicit user approval; prefer code comments and tests.
-- **Temporary / job docs:** `documentation/jobs/temp_job_<name>/` (e.g. `DEVELOPMENT_PLAN.md`, `DECISIONS.md` — the `grill-me` / `plan-grill` ledger) or `documentation/temp/`.
+- **Temporary / job docs:** `documentation/jobs/temp_job_<name>/` (e.g. `DEVELOPMENT_PLAN.md`, `DECISIONS.md` — the lap's decision ledger, `loop-refine/references/decisions-template.md`; closed rows move to `documentation/DOC_DECISION_LOG.md` when the lap ships) or `documentation/temp/`.
 - **Permanent docs:** files directly in `documentation/` must be `DOC_<NAME>.md` (validator-enforced). **Ask** the user before creating one; when in doubt, place it in `documentation/temp/` — it can be promoted later.
 - **Subfolders** of `documentation/` (e.g. `handoffs/`) group reference material and don't need the `DOC_` prefix.
 

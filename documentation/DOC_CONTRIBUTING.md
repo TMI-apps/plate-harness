@@ -4,7 +4,7 @@ This guide points you to the canonical process documents. Follow these links for
 
 ## Before You Start
 
-1. **Workflow SSOT** – [`.agents/skills/finish/SKILL.md`](../.agents/skills/finish/SKILL.md)  
+1. **Workflow SSOT** – [`.agents/skills/loop-ship/SKILL.md`](../.agents/skills/loop-ship/SKILL.md)  
    - Commit format, versioning, changelog sync  
    - Run this command before committing
 
@@ -19,7 +19,7 @@ This guide points you to the canonical process documents. Follow these links for
    - Layer rules, code placement, import patterns  
    - See also: [ARCHITECTURE.md](../ARCHITECTURE.md), [projectStructure.config.cjs](../projectStructure.config.cjs), [.dependency-cruiser.cjs](../.dependency-cruiser.cjs)
 
-5. **Release & changelog SSOT** – per § Mode behavior table → **version source**: Model A/B [`.agents/skills/finish/SKILL.md`](../.agents/skills/finish/SKILL.md) (bump rules, changelog format, version sync); Model C release-please ([DOC_CHANGESETS.md](./DOC_CHANGESETS.md))
+5. **Release & changelog SSOT** – per § Mode behavior table → **version source**: Model A/B [`.agents/skills/loop-ship/SKILL.md`](../.agents/skills/loop-ship/SKILL.md) (bump rules, changelog format, version sync); Model C release-please ([DOC_CHANGESETS.md](./DOC_CHANGESETS.md))
 
 ## CI Gate Expectations
 
@@ -63,7 +63,7 @@ No automated migrator. Manual steps:
 **Between A and B:**
 
 1. Finish or close open `feature/*` PRs (merge to `develop` or abandon).
-2. Update the GitHub `develop` ruleset to the target column of § Mode behavior table → **`develop` ruleset**.
+2. If the repo has an optional `develop` ruleset, match it to the target column of § Mode behavior table → **`develop` guard** (`.agents/skills/loop-ship/references/modes-ab.md`).
 3. Set `"mode"` in `src/config/git-workflow.json` to `model-a` or `model-b`.
 4. `git switch develop && git pull origin develop` (or create a fresh `feature/*` if switching to Model A).
 5. Confirm agents read the new mode (`pnpm validate:git-workflow`).
@@ -78,7 +78,7 @@ No automated migrator. Manual steps:
 6. After merge, **the user** tags that commit (`vX.Y.Z`) and creates a GitHub release so release-please has a baseline.
 7. Wait at least a week, then remove the `develop` ruleset and delete `develop`.
 
-**Rolling back C → A/B:** set the mode back via a PR; relax the `main` ruleset to deletion + non_fast_forward; recreate `develop` from `main` (or, inside the waiting week, heal it with `git merge origin/main` per § Promote to production § Ancestor failure); restore the `develop` ruleset and Cloudflare staging; resume promote.
+**Rolling back C → A/B:** set the mode back via a PR; relax any `main` ruleset to deletion + non_fast_forward; recreate `develop` from `main` (or, inside the waiting week, heal it with `git merge origin/main` per `.agents/skills/loop-ship/references/modes-ab.md` § Ancestor failure); restore the `develop` ruleset and Cloudflare staging; resume promote.
 
 ## Finding Authoritative Rules
 

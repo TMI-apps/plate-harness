@@ -272,7 +272,7 @@ CREATE TRIGGER trigger_name
 
 ---
 
-## Staging first
+## Environments and migrations
 
 Previews run against a separate **staging** Supabase project (`documentation/DOC_CLOUDFLARE_WORKERS.md` § Staging backend).
 

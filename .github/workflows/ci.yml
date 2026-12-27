@@ -114,6 +114,10 @@ jobs:
         if: env.RELEASE_PR != 'true'
         run: pnpm validate:git-workflow
 
+      - name: Skill admission check
+        if: env.RELEASE_PR != 'true'
+        run: pnpm validate:skills
+
       - name: Structure validation
         if: env.RELEASE_PR != 'true'
         run: pnpm validate:structure

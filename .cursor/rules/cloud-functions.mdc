@@ -241,7 +241,7 @@ supabase/functions/
 └── _shared/          # Helpers used by more than one capability
 ```
 
-Non-Supabase hosts use `cloud-functions/<service-name>/` instead. The folder name follows `.agents/skills/name-the-mechanism/SKILL.md`.
+Non-Supabase hosts use `cloud-functions/<service-name>/` instead. The folder name follows `.claude/rules/code-style.md` § Naming.
 
 ## Why This Approach?
 
