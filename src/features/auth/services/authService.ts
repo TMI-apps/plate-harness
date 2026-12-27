@@ -1,6 +1,6 @@
 import { getSupabase, isSupabaseConfigured } from "@/shared/services/supabaseService";
 import { queryClient } from "@/shared/utils/queryClient";
-import { getAppOrigin, getAppUrl } from "@/shared/utils/appOrigin";
+import { getAppUrl } from "@/shared/utils/appOrigin";
 import type { User, LoginCredentials, SignUpCredentials } from "@/features/auth/types/auth.types";
 import { mapProviderUserToAppUser } from "@/shared/utils/userUtils";
 import { DUPLICATE_SIGNUP_MESSAGE } from "@/features/auth/types/authMessages";
@@ -87,7 +87,9 @@ export const logout = async (): Promise<{ error: Error | null }> => {
 };
 
 /**
- * Sign in with Google OAuth
+ * Sign in with Google OAuth.
+ * The return address ends with "/" so allow-list patterns like `https://host/**` match it
+ * (a bare origin does not match them, and Supabase then sends the user to the Site URL).
  */
 export const signInWithGoogle = async (): Promise<{ error: Error | null }> => {
   if (!isSupabaseConfigured()) {
@@ -95,12 +97,10 @@ export const signInWithGoogle = async (): Promise<{ error: Error | null }> => {
   }
 
   try {
-    const redirectUrl = getAppOrigin();
-
     const { error: signInError } = await getSupabase().auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: redirectUrl,
+        redirectTo: getAppUrl("/"),
       },
     });
 
@@ -159,23 +159,20 @@ export const updatePassword = async (password: string): Promise<{ error: Error |
 };
 
 /**
- * Sign in anonymously (for visitors who haven't logged in)
+ * True when a signed-in (non-anonymous) session exists. Reading the session waits for the client's
+ * initialization, which includes the library's own exchange of a `?code=` found in the URL, so this
+ * tells the callback whether that exchange already succeeded.
  */
-export const signInAnonymously = async (): Promise<{ error: Error | null }> => {
+export const hasSignedInSession = async (): Promise<boolean> => {
   if (!isSupabaseConfigured()) {
-    return { error: null };
+    return false;
   }
 
   try {
-    const { error } = await getSupabase().auth.signInAnonymously();
-    if (error) {
-      return { error: new Error(mapAuthError(error)) };
-    }
-    return { error: null };
-  } catch (error) {
-    return {
-      error: new Error(mapAuthError(error)),
-    };
+    const { data } = await getSupabase().auth.getSession();
+    return Boolean(data.session && !data.session.user.is_anonymous);
+  } catch {
+    return false;
   }
 };
 

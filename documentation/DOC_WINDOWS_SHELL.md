@@ -1,6 +1,6 @@
 # Windows shell rules and local environment
 
-Read before the first command when the shell is PowerShell or Git Bash (trigger: `CLAUDE.md` § Claude Code notes → Shell). Cloud sessions (Claude Code on the web) and macOS/Linux machines run plain bash: § PowerShell and § Git Bash don't apply there. § Environment variables applies to every shell.
+Read before the first command when the shell is PowerShell or Git Bash (trigger: `AGENTS.md` § Where things live). Cloud sessions (Claude Code on the web) and macOS/Linux machines run plain bash: § PowerShell and § Git Bash don't apply there. § Environment variables applies to every shell.
 
 The owner's local machine is usually Windows: Cursor terminal = PowerShell; Claude Code Bash tool = Git Bash.
 
@@ -40,6 +40,7 @@ Never pipe straight to `Select-Object`: it triggers VS Code / Cursor network err
 
 - What may be a `VITE_*` value and where secrets live: `.claude/rules/security.md` § Secrets. Real values live in the local environment and CI; `.env.example` holds structure only.
 - **Supabase:** `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (legacy name: `VITE_SUPABASE_ANON_KEY`). In code: `import { getSupabase, isSupabaseConfigured } from "@/shared/services/supabaseService"`.
+- **Error-report tag (optional):** `VITE_APP_ENV` (`local`, `staging` or `production`) overrides the derived tag (`src/features/error-reporting/README.md` § Environment tag).
 - **Airtable (optional; read by `scripts/airtable-*.js`, not the app):** `VITE_AIRTABLE_API_KEY`, `VITE_AIRTABLE_BASE_ID`, `VITE_AIRTABLE_TABLE_ID` (see `.env.example`).
 - **Server-side secrets:** Edge Function secrets: Supabase Dashboard → Project Settings → Edge Functions → Secrets.
 - **Hidden files:** some files (for example `.env`) are not visible to the agent. When an issue involves one, ask the user to confirm the relevant values or paste safe snippets (keys, not secrets).

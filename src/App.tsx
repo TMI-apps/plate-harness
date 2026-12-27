@@ -5,6 +5,7 @@ import { useTheme } from "@mui/material/styles";
 import { QueryProvider } from "@/shared/context/QueryProvider";
 import { AuthProvider } from "@/shared/context/AuthContext";
 import { Topbar } from "@/layouts/Topbar";
+import { reportError } from "@/features/error-reporting/services/errorReportService";
 import { DevTasksFab } from "@/features/tasks/components/DevTasksFab/DevTasksFab";
 import { QueryDevtoolsGate } from "@/components/common/QueryDevtoolsGate";
 import { MainLayout } from "@/layouts/MainLayout/MainLayout";
@@ -23,6 +24,8 @@ const AuthCallbackPage = lazy(() =>
   import("@/pages/AuthCallbackPage").then((m) => ({ default: m.AuthCallbackPage }))
 );
 
+const reportRenderError = (error: Error): void => reportError(error, "react");
+
 function AppContent() {
   const theme = useTheme();
   const location = useLocation();
@@ -36,7 +39,7 @@ function AppContent() {
           pt: isTasksRoute ? 0 : `${theme.mixins.toolbar.minHeight}px`,
         }}
       >
-        <QueryErrorBoundary>
+        <QueryErrorBoundary onError={reportRenderError}>
           <Suspense fallback={<PageLoadingState />}>
             <Routes>
               <Route element={<MainLayout />}>

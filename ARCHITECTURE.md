@@ -347,6 +347,8 @@ These rules are defined in `eslint.config.js` using GTS's flat config format.
 This harness supports connecting to external APIs:
 
 - **Supabase**: For authentication (configure via `.env` — see README and dev task backlog)
+- **Supabase database**: schema, RLS and the signals tables (error logs, feedback, bugs) live in `supabase/migrations/`; access model in `supabase/README.md`
+- **Error reporting**: `src/features/error-reporting/` sends browser errors to `error_logs` (see its README)
 - **Airtable**: For data storage (optional — configure via `.env`)
 
 **Researching a new external API before wiring it up?** See `.claude/rules/api-integration.md` (principles) and `.agents/skills/loop-plan/references/research-api.md` (MCP-first, schema→sample procedure) — these two bullets describe *what's configured*, not *how to research* a new vendor/API.
