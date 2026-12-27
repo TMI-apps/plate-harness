@@ -29,3 +29,20 @@ export const emptyStateIconSize = 40;
 
 /** Body text inside a compact info alert. */
 export const compactAlertFontSize = { xs: "0.8rem", sm: "0.875rem" };
+
+/** Code-like names (skills, file names) shown inline. Wraps anywhere so long names never overflow. */
+export const codeNameText = {
+  fontFamily: "monospace",
+  fontSize: "0.75rem",
+  overflowWrap: "anywhere",
+} as const;
+
+/** Section and card headings on content pages, smaller than the theme's display headings. */
+export const contentHeadingText = {
+  page: { fontSize: { xs: "1.75rem", sm: "2.125rem" }, lineHeight: 1.2 },
+  section: { fontSize: "1.25rem", lineHeight: 1.3 },
+  card: { fontSize: "1rem", fontWeight: 600, lineHeight: 1.4 },
+} as const;
+
+/** Height of a decorative image strip on top of a card. */
+export const cardBannerHeight = 96;

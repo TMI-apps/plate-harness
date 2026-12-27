@@ -21,6 +21,7 @@ Central navigation for plate-harness documentation. For authoritative rules and 
 | **Architecture** | [ARCHITECTURE.md](../ARCHITECTURE.md) |
 | **Agent: human onboarding** | [`loop-backlog/references/onboarding.md`](../.agents/skills/loop-backlog/references/onboarding.md) |
 | **App vision & goals (fillable)** | [DOC_APP_VISION.md](./DOC_APP_VISION.md) |
+| **Harness overview (designed flowchart for non-technical readers; route `/harness`)** | [`src/features/harness-overview/README.md`](../src/features/harness-overview/README.md) · [preview image](../public/harness-overview.png) |
 | **Dev task backlog** | [src/features/tasks/README.md](../src/features/tasks/README.md) |
 | **TanStack Query** | [DOC_TANSTACK_QUERY.md](./DOC_TANSTACK_QUERY.md) |
 | **Testing (runners, placement, patterns)** | [DOC_TESTING.md](./DOC_TESTING.md) |

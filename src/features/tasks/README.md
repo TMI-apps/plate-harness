@@ -6,7 +6,7 @@ In-repo development backlog for coding agents and local UI.
 
 - Dev-only task board at `/tasks` for onboarding and agent work
 - SSOT for active and archived tasks in JSON files
-- Pre-seeded onboarding checklist on fresh clones (Supabase, Hosting, App vision, Airtable optional, Theme)
+- Pre-seeded onboarding checklist on fresh clones (Supabase, Hosting, App vision, Interface, Airtable optional)
 
 **Intentional exception:** This feature uses local React state + `fetch` (not TanStack Query) because it is a dev-only tool backed by the Vite dev plugin, not user-facing server state.
 
@@ -42,8 +42,8 @@ Colocated `*.test.ts` under `services/`; shared wrappers in `tests/test-utils.ts
 
 - `vite-plugin-dev-tasks.ts` (project root)
 - MUI 9, dnd-kit (reorder)
-- Agent skills: `.agents/skills/loop-backlog/SKILL.md`, `router`, `finish` for task sync
+- Agent skills: `.agents/skills/loop-backlog/SKILL.md` (order, pick-up, onboarding), `loop-verdict` (archive on Pass)
 
 ## Onboarding
 
-Fresh clones ship five pre-seeded tasks in `app-tasks.json`. Agents sync status at session boundaries per start/router/finish skills.
+Fresh clones ship five pre-seeded tasks in `app-tasks.json`. Agents sync status per `loop-backlog` (catch-up and pick-up) and `loop-verdict` (archive on Pass).

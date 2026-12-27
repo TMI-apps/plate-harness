@@ -363,7 +363,7 @@ Local development includes an in-repo task backlog for coding agents and develop
 - **UI:** `/tasks` route (dev-only) via `DevTasksFab`
 - **API:** `vite-plugin-dev-tasks.ts` — `/__dev/tasks` endpoints (serve mode only)
 
-Fresh clones ship onboarding tasks (Supabase, Hosting, App vision, Airtable optional, Theme). See `src/features/tasks/README.md` and `.agents/skills/loop-backlog/SKILL.md`.
+Fresh clones ship onboarding tasks (Supabase, Hosting, App vision, Interface, Airtable optional). See `src/features/tasks/README.md` and `.agents/skills/loop-backlog/SKILL.md`.
 
 ## Best Practices
 

@@ -1,27 +1,27 @@
 [
   {
     "title": "Configure Supabase",
-    "description": "Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env (see README Quick Start). Enable auth providers in the Supabase dashboard. For Google OAuth, follow documentation/DOC_SUPABASE_GOOGLE_OAUTH.md. Verify auth via ProfileMenu sign-in once configured.",
+    "description": "Set up the backend: two Supabase projects, production for the live app and staging for previews and local work (documentation/DOC_CLOUDFLARE_WORKERS.md § Staging backend). Each has the auth providers you use enabled, its Site URL set to its own primary origin, and the migrations in supabase/migrations/ applied. Their URLs and publishable keys go in as VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY (staging in the local .env and the preview build variables, production in the build variables for main). Your coding agent lists the exact requirements, checks the result, and tells you what only you can do. For Google sign-in, requirements are in documentation/DOC_SUPABASE_GOOGLE_OAUTH.md. If you explicitly say this app does not use Supabase, Google sign-in or error reporting, the agent offers to delete that code. Agent gate: .agents/skills/loop-backlog/references/onboarding.md § Shipped integrations and § Configuration tasks gate (Supabase).",
     "status": "to-do"
   },
   {
     "title": "Put your app online (Cloudflare hosting)",
-    "description": "Get your app live on the internet with Cloudflare (free tier is fine). Your coding agent does the setup — just ask it to \"do the hosting task\". What you need ready: a Cloudflare account, your Supabase keys already in .env, and (optional) a domain name you own. How it works once set up depends on your git workflow mode (see .claude/rules/git-workflow.md § Mode behavior table, rows staging and production) — by default every pull request gets its own preview link and merging the pull request ships to production. One step happens in the Cloudflare website (connecting your repo); the agent gives you exact click-by-click instructions and waits for you. Agent playbook + troubleshooting: documentation/DOC_CLOUDFLARE_WORKERS.md (see \"Agent one-shot brief\").",
+    "description": "Get your app live on the internet with Cloudflare (free tier is fine). Your coding agent does the setup — just ask it to \"do the hosting task\". What you need ready: a Cloudflare account, your Supabase keys already in .env, and (optional) a domain name you own. How it works once set up depends on your git workflow mode (see .claude/rules/git-workflow.md § Mode behavior table, rows staging and production) — by default every pull request gets its own preview link and merging the pull request ships to production. One step happens in the Cloudflare website (connecting your repo); the agent tells you what must be set there and why, waits for you, and checks the result. Agent playbook + troubleshooting: documentation/DOC_CLOUDFLARE_WORKERS.md (see \"Agent one-shot brief\"). If you explicitly say this app does not use Cloudflare, the agent offers to delete that hosting code (there is then no preview link). Agent gate: .agents/skills/loop-backlog/references/onboarding.md § Shipped integrations and § Configuration tasks gate (Hosting).",
     "status": "to-do"
   },
   {
     "title": "Define app vision",
-    "description": "Collaborate with the coding agent to fill documentation/DOC_APP_VISION.md (problem, persona, app role). Replace placeholder bullets with real prose and change Vision status from DRAFT to ACTIVE when complete.",
+    "description": "Collaborate with the coding agent to fill documentation/DOC_APP_VISION.md (problem, persona, app role). Replace placeholder bullets with real prose and change Vision status from DRAFT to ACTIVE when complete. Agent gate: .agents/skills/loop-backlog/references/onboarding.md § App vision & goals gate.",
+    "status": "to-do"
+  },
+  {
+    "title": "Make the interface yours",
+    "description": "Everything visible still shows the template. Your coding agent renames the app (browser tab title in index.html, top bar in src/layouts/Topbar/Topbar.tsx), walks through the home page and top bar with you (keep or change each), and removes the harness overview card (src/features/harness-overview/, src/pages/HarnessOverviewPage.tsx and its test, the /harness route in src/App.tsx, the card in src/pages/HomePage.tsx, public/harness-overview.png, plus its README.md image and documentation/DOC_INDEX.md row). Then restyle via the MUI theme in src/shared/theme/defaultTheme.ts (colors, fonts) and src/shared/theme/uiTokens.ts, and check the result in the running app. It also replaces the template icon and adds your app icons, theme color and link-preview card (title, description, image) in public/ and index.html; you supply a logo or approve a drawn one, and paste your preview link into a chat app to check the card. Agent gate: .agents/skills/loop-backlog/references/onboarding.md § Configuration tasks gate (Interface).",
     "status": "to-do"
   },
   {
     "title": "Configure Airtable (optional)",
-    "description": "Optional — skip or archive this task if unused. Add VITE_AIRTABLE_API_KEY, VITE_AIRTABLE_BASE_ID, and VITE_AIRTABLE_TABLE_ID to .env. Use .agents/skills/loop-plan/references/research-api.md (Airtable worked example) for schema then sample rows.",
-    "status": "to-do"
-  },
-  {
-    "title": "Configure Theme",
-    "description": "Customize MUI theme via src/shared/theme/defaultTheme.ts. Match brand colors, typography, and dark/light mode defaults. Verify changes in the running dev app.",
+    "description": "Optional. If your app reads data from Airtable, add VITE_AIRTABLE_API_KEY, VITE_AIRTABLE_BASE_ID, and VITE_AIRTABLE_TABLE_ID to .env, then use .agents/skills/loop-plan/references/research-api.md (Airtable worked example) for schema then sample rows. If you say this app does not use Airtable, the agent offers to delete that code: src/shared/services/airtableService.ts, scripts/airtable-meta-dump.js, scripts/airtable-sample-records.js, scripts/load-airtable-env.js, their package.json scripts, the airtable package, and the related docs and lint rules.",
     "status": "to-do"
   }
 ]

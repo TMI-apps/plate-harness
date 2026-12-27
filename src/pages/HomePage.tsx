@@ -1,6 +1,7 @@
 import { Button } from "@/components/common/Button";
 import { useAuthContext } from "@/shared/context/AuthContext";
 import { SignInPanel } from "@/features/auth/components/SignInPanel";
+import { HarnessOverviewCard } from "@/features/harness-overview/components/HarnessOverviewCard";
 import { useAuthCallbackHandler } from "@/features/auth/hooks/useAuthCallbackHandler";
 import { PageLoadingState } from "@/components/common/PageLoadingState";
 import { appScrollContentSx, formContentMaxWidth } from "@/shared/theme/appViewLayout";
@@ -21,6 +22,8 @@ export const HomePage = () => {
 
   return (
     <Box sx={{ ...appScrollContentSx, textAlign: "center" }}>
+      <HarnessOverviewCard />
+
       {error && (
         <Alert
           severity="error"
