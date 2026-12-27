@@ -1,6 +1,6 @@
 # Onboarding (first laps on a fresh fork or the template)
 
-Read by [`loop-backlog`](../SKILL.md) when the top task is one of the four seeded onboarding tasks (Supabase, Hosting, App vision, Interface), when § Still open on a fork applies, or when the owner asks for first-time setup ("initialize the repo", "set up my app", "get me started", "onboard me"). The gates below run **in order** before the first product lap: each gate states what must be true, why, how the agent verifies it, and who acts. A prerequisite the agent can check is checked; an action only the owner can take (an account, a vendor settings page) is named as a requirement and the agent waits for confirmation, then verifies the result.
+Read by [`loop-backlog`](../SKILL.md) when the top task is one of the five seeded onboarding tasks (Supabase, Hosting, App vision, Interface, Airtable), when § Still open on a fork applies, or when the owner asks for first-time setup ("initialize the repo", "set up my app", "get me started", "onboard me"). The gates below run **in order** before the first product lap: each gate states what must be true, why, how the agent verifies it, and who acts. A prerequisite the agent can check is checked; an action only the owner can take (an account, a vendor settings page) is named as a requirement and the agent waits for confirmation, then verifies the result.
 
 ## Core behavior
 
@@ -34,12 +34,13 @@ The check reads the repo's state, so it works the same in every fork and passes 
 
 ## Dev task backlog (onboarding SSOT)
 
-Fresh clones ship four pre-seeded tasks in priority order:
+Fresh clones ship five pre-seeded tasks in priority order:
 
 1. Configure Supabase
 2. Put your app online (Cloudflare hosting)
 3. Define app vision (`documentation/DOC_APP_VISION.md`)
 4. Make the interface yours (name, home page, top bar, theme)
+5. Configure Airtable (optional)
 
 **Agent task sync (`loop-backlog` + `loop-verdict`):**
 
@@ -168,8 +169,9 @@ Ask Supabase first. An explicit no covers Google sign-in and error reporting, be
 |---|---|---|
 | Supabase | task #1 setup | `supabase/`, `@/shared/services/supabaseService`, auth that calls it, error reporting |
 | Google sign-in | the Google row, if Supabase stays | the Google provider path only (`documentation/DOC_SUPABASE_GOOGLE_OAUTH.md`, the Google button and `signInWithOAuth` provider `"google"`) |
-| Error reporting | the same, if Supabase stays | `src/features/error-reporting/` and its call in `src/App.tsx` |
+| Error reporting | the same, if Supabase stays | `src/features/error-reporting/`, its calls in `src/App.tsx` and `src/main.tsx`, and its build tag (`__BUILD_BRANCH__` in `vite.config.ts`; `__BUILD_BRANCH__` and `VITE_APP_ENV` in `src/vite-env.d.ts`) |
 | Cloudflare hosting | task #2 setup | `wrangler.jsonc`, the Worker deploy scripts, Workers Builds as the preview |
+| Airtable | task #5 setup | `src/shared/services/airtableService.ts`, `scripts/airtable-meta-dump.js`, `scripts/airtable-sample-records.js`, `scripts/load-airtable-env.js`, their `package.json` scripts and the `airtable` package, the `VITE_AIRTABLE_*` names, and the related docs and lint rules |
 
 The same offer applies to any other shipped integration that calls an outside service. The UI kit stays: `src/components/common/` and the theme tokens are not on this list.
 
@@ -179,21 +181,21 @@ On an explicit no, offer one choice: purge that code so the fork starts clean, o
 
 | Requirement | Why | Verify | Who acts |
 |---|---|---|---|
-| A Supabase project (one is enough until the app has real users; then isolate staging with a Branching staging branch or a second project) | Until isolated, local and previews share the live database (`documentation/DOC_CLOUDFLARE_WORKERS.md` § Staging backend) | Owner confirms it exists; the project URL answers | Owner |
-| Per project or branch, the URL and the publishable (anon) key | The app reads them at build time | Names only, never values: `.env` has `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (README names the legacy alias) | Owner supplies values; agent writes `.env` if asked |
-| Local `.env` points at the project; once staging is isolated, at staging, never at production | Once there are real users, local work must not write their data | Same check; production keys appear only in the hosting build variables | Owner |
+| Two Supabase projects: production and staging | Previews and local work must never touch live data (`documentation/DOC_CLOUDFLARE_WORKERS.md` § Staging backend) | Owner confirms both exist; each project URL answers | Owner |
+| Per project, the URL and the publishable (anon) key | The app reads them at build time | Names only, never values: `.env` has `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (README names the legacy alias) | Owner supplies values; agent writes `.env` if asked |
+| Local `.env` points at staging, never at production | Local work must not write live data | Same check; production keys appear only in the hosting build variables | Owner |
 | Only publishable values in any `VITE_*` variable | These are compiled into the public bundle (`.claude/rules/security.md` § Secrets) | Scan `.env` and docs for secret-shaped names | Agent |
-| The auth providers the app uses are enabled in each project or branch | Sign-in works | `pnpm dev` (restart after `.env` changes), `/login` renders and a sign-in completes | Owner enables; agent verifies |
-| The project's **Site URL** is the app's primary origin (the production host, or the local dev origin until a host exists), not the value Supabase starts with | Auth emails and OAuth fall back to the Site URL, so a wrong one sends users to the wrong place | The project's URL configuration page shows it; a sign-in round trip lands on the right origin | Owner |
-| The project's (or branch's) allowed redirect URLs include the origins that use it: local dev, previews (a wildcard pattern), and the production origin | Auth and OAuth links must return to an allowed origin | A sign-in round trip works locally and on a preview | Owner |
+| The auth providers the app uses are enabled in each project | Sign-in works | `pnpm dev` (restart after `.env` changes), `/login` renders and a sign-in completes | Owner enables; agent verifies |
+| Each project's **Site URL** is its own primary origin (production: the production host; staging: the local dev origin or a stable preview), not the value Supabase starts with | Auth emails and OAuth fall back to the Site URL, so a wrong one sends users to the wrong place | The project's URL configuration page shows it; a sign-in round trip lands on the right origin | Owner |
+| Each project's allowed redirect URLs include the origins that use it: staging gets local dev and previews (a wildcard pattern), production only its own origin | Auth and OAuth links must return to an allowed origin | A sign-in round trip works locally and on a preview | Owner |
 | Google sign-in, if used | Switching the provider on in Supabase is not enough: it needs a Google OAuth client (ID and secret) that allows the project's Supabase callback URL | `documentation/DOC_SUPABASE_GOOGLE_OAUTH.md` is the SSOT; the project's public auth settings (`/auth/v1/settings` with the publishable key) list `google` as enabled | Owner creates the client; agent verifies |
 | Each project's schema equals `supabase/migrations/` | Parity; no dashboard-only changes (`.claude/rules/database.md` § Environments and migrations) | Migration list from the connector or CLI once migrations exist; n/a before the first migration | Agent applies per that section |
 
-**Hand over exact values (after hosting is connected, or the Worker name and workers.dev subdomain are known).** The owner should only copy and paste, so the agent derives every Supabase URL setting, never asks the owner to work them out, and gives them in one block with the direct link to the project's URL configuration page (`https://supabase.com/dashboard/project/<ref>/auth/url-configuration`):
+**Hand over exact values (after hosting is connected, or the Worker name and workers.dev subdomain are known).** The owner should only copy and paste, so the agent derives every Supabase URL setting, never asks the owner to work them out, and gives them in one block per project with the direct link to that project's URL configuration page (`https://supabase.com/dashboard/project/<ref>/auth/url-configuration`):
 
 - Derive the production origin from `wrangler.jsonc` `name` plus the account's workers.dev subdomain (Cloudflare connector, or `documentation/DOC_CLOUDFLARE_WORKERS.md`); a custom domain replaces it. Verify the host answers before handing it over.
-- **Site URL:** the production origin.
-- **Redirect URLs:** for each of the production origin, the preview pattern `https://*-<worker name>.<subdomain>.workers.dev`, and `http://localhost:5173`, list both the bare origin and its `/**` form.
+- **Site URL:** production project: the production origin; staging project: `http://localhost:5173` until it has a stable origin.
+- **Redirect URLs:** list both the bare origin and its `/**` form. Production project: the production origin. Staging project: the preview pattern `https://*-<worker name>.<subdomain>.workers.dev` and `http://localhost:5173`.
 - **Google, if used:** the Google client's allowed callback is `https://<ref>.supabase.co/auth/v1/callback`, with the link to the Google credentials page the owner acts in (`documentation/DOC_SUPABASE_GOOGLE_OAUTH.md`).
 - Verify by reading the project's auth settings with the Supabase connector when it is available. When it is not, offer the owner a ready-to-send message for the Supabase dashboard assistant ("show my Site URL and the full redirect allow-list") and compare the answer with the block above.
 
@@ -205,7 +207,7 @@ Gate: a sign-in that starts on a preview returns to that preview, and one on pro
 |---|---|---|---|
 | A Cloudflare account, and a Worker whose name equals `name` in `wrangler.jsonc` | Workers Builds fails when the names differ | Compare `wrangler.jsonc` with the Worker list (Cloudflare connector, or the owner reads it off) | Owner creates or connects; agent aligns `wrangler.jsonc` |
 | The repo is connected to Workers Builds; production branch `main`; non-production branch builds on for all branches | Per-PR previews are the Stop 2 surface | A PR gets the Cloudflare bot comment with a preview URL | Owner |
-| Build variables: `VITE_SUPABASE_*` set once for production builds and once for preview builds (Cloudflare keeps one set per kind, not one per branch; the same values until staging is isolated, then production vs staging values); no `NODE_VERSION` variable | Previews must reach the right backend; `.node-version` must pick Node | Preview build log shows Node from `.node-version`; the preview signs in | Owner sets; agent verifies |
+| Build variables: `VITE_SUPABASE_*` set once for production builds and once for preview builds (Cloudflare keeps one set per kind, not one per branch: production values for `main`, staging values for previews); no `NODE_VERSION` variable | Previews must reach the right backend; `.node-version` must pick Node | Preview build log shows Node from `.node-version`; the preview signs in | Owner sets; agent verifies |
 | Optional custom domain, `account_id` | Fork-specific; the template omits them | `routes` / `account_id` in `wrangler.jsonc` when the owner wants them | Owner decides; agent edits |
 
 The agent's playbook (build settings, troubleshooting) is the **Agent one-shot brief** in `documentation/DOC_CLOUDFLARE_WORKERS.md`; the task description in `src/config/app-tasks.json` is the plain-language summary.
@@ -222,6 +224,8 @@ The agent's playbook (build settings, troubleshooting) is the **Agent one-shot b
 - **Verify.** After `pnpm build`, every linked file exists in `dist/` and the tags are in `dist/index.html`; on the preview, each file answers 200 with an image content type. The owner pastes the preview URL into a chat app or a share-preview checker and confirms the card shows the right name and image (scrapers cache, so a change may need a re-scrape).
 - **Custom domain later:** re-run this block's tag step, since the absolute URLs change.
 - Out of scope: SEO beyond the description (sitemap, structured data, robots rules).
+
+**Airtable (task #5, optional):** only when the app reads Airtable data; the task description lists the `.env` names and the schema step. Otherwise run its row in § Shipped integrations.
 
 Update `app-tasks.json` as each step completes.
 
